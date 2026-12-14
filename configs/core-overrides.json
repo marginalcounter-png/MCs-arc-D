@@ -1,0 +1,43 @@
+{
+  "version": 1,
+  "system_overrides": [
+    {
+      "system_id": "n64",
+      "launch_profile": "standalone:mupen64plus-gliden64",
+      "cpu_policy": "performance"
+    },
+    {
+      "system_id": "msx",
+      "launch_profile": "retroarch:bluemsx"
+    }
+  ],
+  "rom_overrides": [
+    {
+      "system_id": "n64",
+      "relative_path": "N64/Super Mario 64 (Japan) (Rev 3) (Shindou Edition).z64",
+      "launch_profile": "standalone:mupen64plus-gliden64"
+    },
+    {
+      "system_id": "n64",
+      "relative_path": "N64/Zelda no Densetsu - Mujura no Kamen (Japan) (Rev 1).z64",
+      "launch_profile": "standalone:mupen64plus-gliden64",
+      "cpu_policy": "performance"
+    },
+    {
+      "system_id": "n64",
+      "relative_path": "N64/Zelda no Densetsu - Toki no Ocarina (Japan) (Rev 2).z64",
+      "launch_profile": "standalone:mupen64plus-gliden64",
+      "cpu_policy": "performance"
+    },
+    {
+      "system_id": "n64",
+      "relative_path": "N64/Yuke Yuke!! Trouble Makers (Japan).z64",
+      "launch_profile": "standalone:mupen64plus-gliden64"
+    },
+    {
+      "system_id": "msx",
+      "relative_path": "MSX/Metal Gear 2 - Solid Snake (Japan).zip",
+      "launch_profile": "retroarch:bluemsx"
+    }
+  ]
+}

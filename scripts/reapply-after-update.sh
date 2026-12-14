@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+set -euo pipefail
+REPO_DIR="$(cd "$(dirname "$0")/.." && pwd)"
+F=/storage/plumos-rk3566/frontend
+D="$F/emulator/standalone/mupen64plus-gliden64"
+
+mkdir -p ~/plumos
+aarch64-linux-gnu-gcc -std=gnu99 -O2 -Wall -shared -fPIC -o ~/plumos/mupen64plus-input-sdl.so "$REPO_DIR/src/walk_proxy.c" -ldl
+aarch64-linux-gnu-nm -D ~/plumos/mupen64plus-input-sdl.so | grep -qE "GLIBC_2\.(3[789]|4)" && { echo "GLIBC > 2.36 detected!"; exit 1; }
+
+sudo adb shell "grep -q PLUMOS_N64_WALK_PCT $D/mupen64plus-input-sdl.so || cp $D/mupen64plus-input-sdl.so $D/mupen64plus-input-sdl-orig.so"
+sudo adb push ~/plumos/mupen64plus-input-sdl.so "$D/mupen64plus-input-sdl.so"
+sudo adb push "$REPO_DIR/scripts/plumos-random-launch" "$F/bin/plumos-random-launch"
+sudo adb shell "chmod 755 $F/bin/plumos-random-launch $D/mupen64plus-input-sdl*.so && mkdir -p /storage/user/Roms/RANDOM && : > '/storage/user/Roms/RANDOM/Random Game.rnd' && : > $F/cores/random_libretro.so"
+
+sudo adb shell '
+F=/storage/plumos-rk3566/frontend
+R=$F/bin/plumos-retroarch-launch
+[ -f "$R.bak" ] || cp "$R" "$R.bak"
+grep -q -- "--system random" "$R" || {
+  { head -n 2 "$R"; echo "case \" \$* \" in *\" --system random \"*) exec \"\${PLUMOS_ROOT:-$F}/bin/plumos-random-launch\" ;; esac"; tail -n +3 "$R"; } > "$R.tmp" && mv "$R.tmp" "$R" && chmod 755 "$R"
+}
+$F/bin/plumos-python -c "import json,pathlib; p=pathlib.Path(\"$F/config/frontend/systems.json\"); d=json.loads(p.read_text()); next(x for x in d[\"systems\"] if x[\"id\"]==\"n64\")[\"default_launch_profile\"]=\"standalone:mupen64plus-gliden64\"; d[\"systems\"]=[x for x in d[\"systems\"] if x.get(\"id\")!=\"random\"]; d[\"systems\"].insert(0,{\"id\":\"random\",\"display_name\":\"Random Game\",\"short_name\":\"Random\",\"sort_order\":1,\"hardware\":\"app\",\"enabled\":True,\"pinned\":True,\"directory_aliases\":[{\"name\":\"RANDOM\",\"source\":\"plumos\",\"priority\":10}],\"extensions\":[\"rnd\"],\"artwork\":{\"lookup\":[]},\"launch_profiles\":[\"retroarch:random\"],\"default_launch_profile\":\"retroarch:random\",\"default_cpu_policy\":\"ondemand\",\"scraper\":{\"enabled\":False,\"reason\":\"disabled\"}}); p.write_text(json.dumps(d,ensure_ascii=False,indent=2)+\"\n\")"
+$F/bin/plumos-python -c "import json,pathlib; p=pathlib.Path(\"$F/config/frontend/apps.json\"); d=json.loads(p.read_text()); d[\"apps\"]=[x for x in d[\"apps\"] if x.get(\"id\")!=\"random_game\"]; d[\"apps\"].insert(0,{\"id\":\"random_game\",\"display_name\":\"Random Game\",\"kind\":\"tool\",\"launch_profile\":\"shell:\$PLUMOS_ROOT/bin/plumos-random-launch\",\"visible\":True,\"menu\":\"apps\"}); p.write_text(json.dumps(d,ensure_ascii=False,indent=2)+\"\n\")"
+sync && echo "Re-applied cleanly! Reboot handheld + run Refresh TOP."
+'

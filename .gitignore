@@ -1,0 +1,12 @@
+*.img
+*.img.gz
+*.tar*
+*.so
+*.rom*
+*.bin
+*.zip
+*.7z
+*.z64
+*.lnx
+*.lyx
+.DS_Store

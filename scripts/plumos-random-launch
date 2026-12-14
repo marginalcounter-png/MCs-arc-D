@@ -1,0 +1,53 @@
+#!/bin/sh
+ROOT="${PLUMOS_ROOT:-/storage/plumos-rk3566/frontend}"
+export PLUMOS_ROOT="$ROOT"
+export PLUMOS_ROM_ROOT="${PLUMOS_ROM_ROOT:-/storage/user/Roms}"
+export PLUMOS_BIOS_ROOT="${PLUMOS_BIOS_ROOT:-/storage/user/BIOS}"
+exec "$ROOT/bin/plumos-python" - "$@" << 'PY'
+import datetime, json, os, random, sys
+root, rom_root = os.environ["PLUMOS_ROOT"], os.environ["PLUMOS_ROM_ROOT"]
+skip = {"ports", "pyxel", "music", "2048", "vmu", "ps2", "random"}
+sys_ov = {}
+ov_path = f"{root}/state/frontend/core-overrides.json"
+if os.path.isfile(ov_path):
+    try: sys_ov = {o["system_id"]: o for o in json.load(open(ov_path)).get("system_overrides", [])}
+    except Exception: pass
+pool, used = [], set()
+for s in json.load(open(f"{root}/config/frontend/systems.json"))["systems"]:
+    if not s.get("enabled") or s["id"] in skip: continue
+    exts = {("." + e.lower().lstrip(".")) for e in s.get("extensions", [])}
+    names = [a["name"] for a in sorted(s.get("directory_aliases", []), key=lambda x: x.get("priority", 99))] + [s["id"], s.get("short_name", "")]
+    for n in names:
+        d = os.path.join(rom_root, n)
+        if not os.path.isdir(d) or d.lower() in used: continue
+        roms = [os.path.join(d, f) for f in os.listdir(d) if not f.startswith(".") and os.path.isfile(os.path.join(d, f)) and os.path.splitext(f)[1].lower() in exts]
+        if roms: pool.append((s, d, roms)); used.add(d.lower()); break
+if "--list" in sys.argv:
+    for s, d, r in pool: print(f"{s['id']:15s} <- {d} ({len(r)})")
+    sys.exit(0)
+s, d, roms = random.choice(pool)
+rom = random.choice(roms)
+ov = sys_ov.get(s["id"], {})
+prof = ov.get("launch_profile") or s["default_launch_profile"]
+cpu = ov.get("cpu_policy") or s.get("default_cpu_policy", "ondemand")
+if "--dry-run" in sys.argv:
+    print(f"{s['id']} ({len(pool)} systems) -> {prof} [{cpu}] -> {rom}"); sys.exit(0)
+rec_path = f"{root}/state/frontend/recent.json"
+try:
+    rec = json.load(open(rec_path)) if os.path.isfile(rec_path) else {"version": 1, "recents": []}
+    rel, fn = os.path.relpath(rom, rom_root), os.path.basename(rom)
+    now = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    items = [x for x in rec.get("recents", []) if x.get("system_id") != "random" and not (x.get("system_id") == s["id"] and x.get("relative_path") == rel)]
+    items.insert(0, {"system_id": s["id"], "relative_path": rel, "title": os.path.splitext(fn)[0], "file_name": fn, "path": rom, "thumbnail": "", "launch_profile": prof, "last_played_at": now, "resume_available": True})
+    rec["recents"] = items[:50]
+    tmp = rec_path + ".tmp"
+    with open(tmp, "w") as fp: json.dump(rec, fp, ensure_ascii=False, indent=2); fp.write("\n")
+    os.replace(tmp, rec_path); os.sync()
+except Exception: pass
+if prof.startswith("standalone:"):
+    os.environ["PLUMOS_STANDALONE_CPU_POLICY"] = cpu
+    cmd = [f"{root}/bin/plumos-standalone-launch", prof.split(":", 1)[1], rom]
+else:
+    cmd = [f"{root}/bin/plumos-retroarch-launch", "--system", s["id"], "--core", f"{root}/cores/{prof.split(':', 1)[1]}_libretro.so", "--rom", rom, "--cpu", cpu]
+os.execv(cmd[0], cmd)
+PY
