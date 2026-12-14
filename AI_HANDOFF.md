@@ -53,3 +53,10 @@ Runtime updates overwrite `mupen64plus-input-sdl.so`, `systems.json`, `apps.json
 3. **Mint Terminal Paste Limit:** Never give single `bash -c` pastes over ~1.5 KB (Mint's terminal PTY drops characters on huge pastes). Keep pastes short or save scripts in `scripts/`.
 4. **Root File Ownership:** `sudo adb pull` creates `root`-owned files on Mint; use `chown` or stage in user-owned `~/plumos/` instead of root-touched `/tmp` folders.
 5. **Note on `Magic Knight Rayearth (Japan) (4M)`:** `(4M)` is the Sega revision code, not a 4MB RAM cart requirement (`yabasanshiro-pirry` passes `-r 3` anyway).
+
+## Hardware Clocks & Standalone Controls (Verified)
+- **CPU:** Dynamic `ondemand` for 18 consoles; N64 (`standalone:mupen64plus-gliden64`) defaults to `performance` (locked 1.8 GHz), restored to `ondemand` on exit.
+- **GPU:** Mali-G52 runs at max 800 MHz (`/sys/class/devfreq/fde60000.gpu`).
+- **RAM (DDR Controller):** `sclk_ddrc` is hardware-fixed at 1,056 MHz (`1056000000` Hz) permanently at boot by Rockchip miniloader on RG ARC-D (verified across in-game and main menu).
+- **N64 Frame Rate vs Saturn:** N64 Zelda titles run at an engine-level 20 FPS by design. GLideN64 shaders persist on the SD card in `$data/cache` across reboots (`EnableShadersStorage=True`).
+- **Standalone Emulator Menu/Exit on RG ARC:** Uses the physical **`F`** (`FN`) button (`BTN_MODE` / event3). Standalone emulators (`yabasanshiro-pirry`, `PPSSPP`, `DraStic`) do not use `SELECT + START` chords because the hardware has a dedicated `F` key.
