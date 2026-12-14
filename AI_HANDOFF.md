@@ -13,7 +13,7 @@ Read this file first before suggesting commands. Host PC is **Linux Mint** (`x86
   - Under booted `plumOS` (`2207:0006`): use **plain `sudo adb`** (do **NOT** use `ADB_LIBUSB=1`, which hangs `adb push` under `plumOS`; `ADB_LIBUSB=1` was only for Android Recovery).
   - Avoid cheap `5136:4678` USB SD reader (drops writes). Use `DC` ADB (`tar` + `adb push` for multi-file folders).
 
-## Active Library (18 ROM Consoles + 2 Built-ins + Random Game)
+## Active Library (19 ROM Consoles + 2 Built-ins + Random Game)
 - Populated `Roms/` folders: `FC`, `SFC`, `GB`, `GBC`, `GBA`, `MD`, `MS`, `GG`, `THIRTYTWOX`, `PCE`, `SGX`, `N64` (uncompressed `.z64`), `NGP`, `NGPC`, `WS`, `WSC`, `LYNX` (`.lnx` in `.zip`), `MSX` (uncompressed `.rom`), `RANDOM` (`Random Game.rnd`), plus built-ins `2048` and `Mr.Boom`.
 - Intentionally removed: `JAGUAR`, `VECTREX`, `PS2`.
 
@@ -41,3 +41,15 @@ Runtime updates overwrite `mupen64plus-input-sdl.so`, `systems.json`, `apps.json
 - **`/home/mint/Downloads/Minerva_Myrient`:** Downloads/staging directory (`Redump/` tree containing newly downloaded disc-based test games).
 - **`/home/mint/Documents/files/Emulation/Bios pack`:** Original untouched BIOS source folders (`extract_to_sytem_folder/`, `Dreamcast/`, `ps1/`, `ps2/`).
 - **Mint CLI Tools Installed:** `adb`, `gcc-aarch64-linux-gnu`, `binutils-aarch64-linux-gnu`, `git`, `gh` (`cli.github.com` repo), `sshpass`, `lftp`, `python3`.
+
+## Sega Saturn Setup (`SATURN`)
+- **Folder & Format:** `/storage/user/Roms/SATURN/` (`.chd` converted from Redump `.bin/.cue` via `chdman createcd`; supported extensions: `ccd, cue, chd, iso, m3u, bin`).
+- **Default Emulator:** `standalone:yabasanshiro-pirry` (NOT legacy `standalone:yabasanshiro`).
+- **BIOS & Tuning:** `plumos-yabasanshiro-pirry-launch` automatically passes `-b /storage/user/BIOS/saturn_bios.bin`, runs with `-nf` (no frameskip), `Resolution: 3`, `Aspect rate: 1`, `show fps: 1`, and DMC floor `1056000000` Hz. Defaults to `ondemand` CPU policy (can set `performance` via `SELECT` on Saturn tile if heavy 3D dips).
+
+## Strict AI Guardrails (Avoid Past AI Mistakes)
+1. **`systems.json` Folder Lookup:** `plumOS` does NOT use `rom_dir`/`dir` keys. Always pick the lowest-`priority` entry in `directory_aliases` (e.g., `SATURN`, `N64`, `FC`), never fall back blindly to lowercase `id`. Also check `core-overrides.json` `system_overrides` before assuming defaults.
+2. **Verify Local Paths First:** Never guess subfolder names, extensions (`.zip`/`.7z`/`.chd`), or game titles inside `Minerva_Myrient` without checking first.
+3. **Mint Terminal Paste Limit:** Never give single `bash -c` pastes over ~1.5 KB (Mint's terminal PTY drops characters on huge pastes). Keep pastes short or save scripts in `scripts/`.
+4. **Root File Ownership:** `sudo adb pull` creates `root`-owned files on Mint; use `chown` or stage in user-owned `~/plumos/` instead of root-touched `/tmp` folders.
+5. **Note on `Magic Knight Rayearth (Japan) (4M)`:** `(4M)` is the Sega revision code, not a 4MB RAM cart requirement (`yabasanshiro-pirry` passes `-r 3` anyway).
