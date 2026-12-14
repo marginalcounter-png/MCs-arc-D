@@ -30,3 +30,14 @@ Read this file first before suggesting commands. Host PC is **Linux Mint** (`x86
 
 ## After Any Future `plumOS` Update (`v0.2.5+`)
 Runtime updates overwrite `mupen64plus-input-sdl.so`, `systems.json`, `apps.json`, and `plumos-retroarch-launch`. Run `scripts/reapply-after-update.sh` after updating.
+
+## Pre-Installed BIOS Inventory (`/storage/user/BIOS`)
+- Already present on handheld: `saturn_bios.bin`, `dc/dc_boot.bin`, `dc/dc_flash.bin`, `scph5500.bin`, `scph5501.bin`, `scph5502.bin`, `bios_CD_E.bin`, `bios_CD_J.bin`, `bios_CD_U.bin`, `syscard3.pce`, `gba_bios.bin`, `gb_bios.bin`, `gbc_bios.bin`, `sgb_bios.bin`, `lynxboot.img`, `bios.gg`, `7800 BIOS (U).rom`, `tos.img`, `Machines/`, `Databases/`.
+
+## Linux Mint Host PC Layout (`/home/mint`)
+- **`/home/mint/mcs-arc-d` (`~/mcs-arc-d`):** Local clone of this repo (`origin` -> `marginalcounter-png/MCs-arc-D`, `gh` CLI authenticated).
+- **`/home/mint/plumos` (`~/plumos`):** Working/backup folder (`plumOS-RK3566-v0.2.2.img.gz`, `updates/` `0.2.3`/`0.2.4` tarballs, `mupen64plus-input-sdl-orig.so`, compiled `mupen64plus-input-sdl.so`, `plumos-controller-ui` `v0.2.4` ELF copy, `mg1.rom.orig`, `msx-bios.tar`, helper scripts).
+- **`/home/mint/ROMs-1G1R`:** Original untouched 1G1R `.zip` ROM collection (21 system folders including unused `Atari - Atari Jaguar (J64)` and `GCE - Vectrex`, plus untouched `.lyx` Lynx, `.zip` MSX/N64 backups).
+- **`/home/mint/Downloads/Minerva_Myrient`:** Downloads/staging directory (`Redump/` tree containing newly downloaded disc-based test games).
+- **`/home/mint/Documents/files/Emulation/Bios pack`:** Original untouched BIOS source folders (`extract_to_sytem_folder/`, `Dreamcast/`, `ps1/`, `ps2/`).
+- **Mint CLI Tools Installed:** `adb`, `gcc-aarch64-linux-gnu`, `binutils-aarch64-linux-gnu`, `git`, `gh` (`cli.github.com` repo), `sshpass`, `lftp`, `python3`.
