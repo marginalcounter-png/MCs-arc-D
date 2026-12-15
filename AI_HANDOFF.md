@@ -76,7 +76,7 @@ Read this file first before suggesting commands. Host PC is **Linux Mint** (`x86
 
 ## PortMaster Setup (`PORTS`)
 - **Initialized:** `plumos-portmaster-runtime prepare` (`2026.06.23-0015`); `state/portmaster/libs/` holds `mono-6.12.0.122-aarch64.squashfs` (unpacked on demand into `state/portmaster/runtime-cache/` via `adapter/shims/mount`).
-- **Active Ports (`/storage/user/Roms/PORTS`):** `Lode Runner Online.sh` (`PortsMaster-MV`, `aarch64` only; `PORT_32BIT=Y` `armhf` ports are unsupported on `plumOS-RK3566`).
+- **Active Ports (`/storage/user/Roms/PORTS`):** `Lode Runner Online.sh`, `Crypt of the NecroDancer.sh` (Mach-O ARM64 via machismo GOG build, direct `softvol` ALSA routing bypass, `rgb10max3/libSDL2` RGA rotation) (`PortsMaster-MV`, `aarch64` only; `PORT_32BIT=Y` `armhf` ports are unsupported on `plumOS-RK3566`).
 - **Random Game:** Updated `scripts/plumos-random-launch` to include `ports` via `plumos-portmaster-port-launch`.
 - **PortMaster Exit (`src/pm_exit_chord.c`):** Compiled binary `/storage/plumos-rk3566/frontend/bin/plumos-pm-exit-chord` hooked into `bin/plumos-portmaster-port-launch` (`.bak` saved). Watches `retrogame_joypad` (`event3`) for **`F + START`** (`BTN_MODE + BTN_START`) and exits the port process group cleanly (`SIGTERM` -> `SIGKILL`, `PR_SET_PDEATHSIG` stops helper on normal exit).
 - **PortMaster Mount Cleanup Fix (`scripts/patch-portmaster-mounts.py`):** Patched `apps/portmaster/adapter/shims/mount` and `bin/plumos-portmaster-mount-cleanup` (`.bak` saved) so PortMaster `bind_directories` mounts under `state/portmaster/{home,data/upstream}` (and `\040` space-escaped paths in `/proc/self/mountinfo`) unmount on port exit instead of holding `/storage/plumos-rk3566/frontend` busy and cancelling `Shutdown`/`Reboot`.
