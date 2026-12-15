@@ -16,6 +16,8 @@ sudo adb shell '
 F=/storage/plumos-rk3566/frontend; R=$F/bin/plumos-retroarch-launch
 grep -q -- "--system random" "$R" || { cp "$R" "$R.bak"
   { head -n 2 "$R"; echo "case \" \$* \" in *\" --system random \"*) exec \"\${PLUMOS_ROOT:-$F}/bin/plumos-random-launch\" ;; esac"; tail -n +3 "$R"; } > "$R.tmp" && mv "$R.tmp" "$R" && chmod 755 "$R"; }
+grep -q "/tmp/retroarch" "$R" || { grep -q -- "--system random" "$R" || cp "$R" "$R.bak"; sed -i "s|RUNTIME_ROOT/retroarch\"|RUNTIME_ROOT/retroarch\" /tmp/retroarch|" "$R"; }
+CFG=$F/config/retroarch/retroarch-rk3566.cfg; [ -f "$CFG" ] && { [ -f "$CFG.bak" ] || cp "$CFG" "$CFG.bak"; sed -i "s|^cache_directory = \"/run/plumos/cache/retroarch\"|cache_directory = \"/tmp/retroarch\"|" "$CFG"; }
 $F/bin/plumos-python -c "import json,pathlib; p=pathlib.Path(\"$F/config/frontend/systems.json\"); d=json.loads(p.read_text()); next(x for x in d[\"systems\"] if x[\"id\"]==\"n64\")[\"default_launch_profile\"]=\"standalone:mupen64plus-gliden64\"; d[\"systems\"]=[x for x in d[\"systems\"] if x.get(\"id\")!=\"random\"]; d[\"systems\"].insert(0,{\"id\":\"random\",\"display_name\":\"Random Game\",\"short_name\":\"Random\",\"sort_order\":1,\"hardware\":\"app\",\"enabled\":True,\"pinned\":True,\"directory_aliases\":[{\"name\":\"RANDOM\",\"source\":\"plumos\",\"priority\":10}],\"extensions\":[\"rnd\"],\"artwork\":{\"lookup\":[]},\"launch_profiles\":[\"retroarch:random\"],\"default_launch_profile\":\"retroarch:random\",\"default_cpu_policy\":\"ondemand\",\"scraper\":{\"enabled\":False,\"reason\":\"disabled\"}}); p.write_text(json.dumps(d,ensure_ascii=False,indent=2)+\"\n\")"
 '
 

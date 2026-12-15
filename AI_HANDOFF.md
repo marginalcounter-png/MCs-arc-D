@@ -22,7 +22,7 @@ Read this file first before suggesting commands. Host PC is **Linux Mint** (`x86
 2. **N64 `R2` Walk Modifier (`src/walk_proxy.c`):** Compiled proxy `mupen64plus-input-sdl.so` (keep `GLIBC <= 2.36`, no `atoi()`/`__isoc23_strtol`). Wraps `mupen64plus-input-sdl-orig.so`, reads `retrogame_joypad` (`event3`) `BTN_TR2` (`R2`) via `EVIOCGKEY`, scales stick X/Y to 50%. `L2` remains `Z`.
 3. **Random Game (`scripts/plumos-random-launch`):** Hooked at line 3 of `bin/plumos-retroarch-launch` (`--system random`), registered at `sort_order: 1` in `systems.json` and top of `apps.json`. Reads `core-overrides.json`, updates `state/frontend/recent.json` with the real picked game before `execv`.
 4. **Known `plumOS` Quirks Already Handled:**
-   - `retroarch-rk3566.cfg` has `cache_directory = "/run/plumos/cache/retroarch"` (non-existent; `plumOS` uses `/run/plumos-353m`). MSX was unzipped to `.rom` to bypass this.
+   - `retroarch-rk3566.cfg` has `cache_directory = "/run/plumos/cache/retroarch"` (non-existent; `plumOS` uses `/run/plumos-353m`). Fixed `cache_directory = "/tmp/retroarch"` in `retroarch-rk3566.cfg` (`.bak` saved) + `/tmp/retroarch` auto-created in `plumos-retroarch-launch` so `.zip`-extracting cores (`gpsp`, etc.) work across reboots (MSX remains unzipped as `.rom`).
    - `mednafen_lynx_libretro.so` / `handy_libretro.so` only accept `lnx|o` inside `.zip` (fixed via `scripts/fix-lynx.py`).
    - `blueMSX` uses `MSX2+ - C-BIOS` globally (`Metal Gear (Japan).opt` uses `MSX2+ - European` + `Konami`; `MOONSOUND.rom` removed from `config.ini`; `\` converted to `/`; ROM `0x1322` patched `0x2A -> 0xC9`).
    - `plumos-controller-ui` is **intentionally unpatched** (hardcodes `Favorites`/`Recent` at end of TOP and no TOP wrap). Do not binary-patch it.
