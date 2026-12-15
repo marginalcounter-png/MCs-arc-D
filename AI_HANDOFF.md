@@ -13,8 +13,8 @@ Read this file first before suggesting commands. Host PC is **Linux Mint** (`x86
   - Under booted `plumOS` (`2207:0006`): use **plain `sudo adb`** (do **NOT** use `ADB_LIBUSB=1`, which hangs `adb push` under `plumOS`; `ADB_LIBUSB=1` was only for Android Recovery).
   - Avoid cheap `5136:4678` USB SD reader (drops writes). Use `DC` ADB (`tar` + `adb push` for multi-file folders).
 
-## Active Library (21 Active Systems + 2 Built-ins + Random Game)
-- Populated `Roms/` folders: `FC`, `SFC`, `GB`, `GBC`, `GBA`, `MD`, `MS`, `GG`, `THIRTYTWOX`, `PCE`, `SGX`, `N64` (uncompressed `.z64`), `NGP`, `NGPC`, `WS`, `WSC`, `LYNX` (`.lnx` in `.zip`), `MSX` (uncompressed `.rom`), `RANDOM` (`Random Game.rnd`), plus built-ins `2048` and `Mr.Boom`.
+## Active Library (20 ROM/Port Systems + 2 Built-ins + Random Game)
+- Populated `Roms/` folders: `FC`, `SFC`, `GB`, `GBC`, `GBA`, `MD`, `MS`, `GG`, `THIRTYTWOX`, `PCE`, `SGX`, `N64` (uncompressed `.z64`), `SATURN` (`.chd`), `NGP`, `NGPC`, `WS`, `WSC`, `LYNX` (`.lnx` in `.zip`), `MSX` (uncompressed `.rom`), `PORTS` (`Lode Runner Online.sh`), `RANDOM` (`Random Game.rnd`), plus built-ins `2048` and `Mr.Boom`.
 - Intentionally removed: `JAGUAR`, `VECTREX`, `PS2`.
 
 ## Custom Modifications & Backups
@@ -28,8 +28,16 @@ Read this file first before suggesting commands. Host PC is **Linux Mint** (`x86
    - `plumos-controller-ui` is **intentionally unpatched** (hardcodes `Favorites`/`Recent` at end of TOP and no TOP wrap). Do not binary-patch it.
    - `.bak` backups exist on device for modified `.json`, launch scripts, and `mupen64plus-input-sdl-orig.so`.
 
-## After Any Future `plumOS` Update (`v0.2.5+`)
-Runtime updates overwrite `mupen64plus-input-sdl.so`, `systems.json`, `apps.json`, and `plumos-retroarch-launch`. Run `scripts/reapply-after-update.sh` after updating.
+## `plumOS` Update & Mandatory Backup Policy (`v0.2.5+`)
+- **Mandatory Pre-Update Backup Policy:** ALWAYS back up the entire system BEFORE any OS update (`bash ~/mcs-arc-d/scripts/backup-system.sh`, or `--both` to also mirror to `/storage/user/backups/`). Primary backup MUST live off-device on Mint (`~/plumos/backups/`); never write backups to `/storage` (`mmcblk1p4`, ~2.1 GB free).
+- **In-place vs. full image:** ONLY use `plumos-rk3566-runtime-X.Y.Z.tar.gz` (+ `.sha256`). **NEVER flash `plumOS-RK3566-vX.Y.Z.img.gz`** unless wiping the card (`img.gz` erases `/storage/user` and all mods).
+- **Files overwritten by runtime updates:** `mupen64plus-input-sdl.so`, `systems.json`, `apps.json`, `plumos-retroarch-launch`, `plumos-portmaster-port-launch`, `apps/portmaster/adapter/shims/mount`, and `bin/plumos-portmaster-mount-cleanup`.
+- **Update Steps:**
+  1. Over `DC`, confirm `grep 'frontend' /proc/mounts` has 1 line and `plumos-storage-health status` is clean, then run `bash ~/mcs-arc-d/scripts/backup-system.sh`.
+  2. Verify `sha256sum -c` on Mint, `rm -f /storage/user/updates/plumos-rk3566-runtime-*.tar.gz`, push new `.tar.gz`, verify remote `sha256sum`, `sync`.
+  3. Unplug `DC` -> `START -> System Settings -> System Update` -> reboot -> check `Information`.
+  4. Inspect new upstream scripts (`port-launch`, `shims/mount`, `mount-cleanup`, `retroarch-launch`, `settings.json`, `core-overrides.json`) before re-applying.
+  5. Run `bash ~/mcs-arc-d/scripts/reapply-after-update.sh`, check for `WARN`, run `Refresh TOP`, and test N64, `Random Game`, Saturn, and PortMaster (`F + START` + clean `Shutdown`).
 
 ## Pre-Installed BIOS Inventory (`/storage/user/BIOS`)
 - Already present on handheld: `saturn_bios.bin`, `dc/dc_boot.bin`, `dc/dc_flash.bin`, `scph5500.bin`, `scph5501.bin`, `scph5502.bin`, `bios_CD_E.bin`, `bios_CD_J.bin`, `bios_CD_U.bin`, `syscard3.pce`, `gba_bios.bin`, `gb_bios.bin`, `gbc_bios.bin`, `sgb_bios.bin`, `lynxboot.img`, `bios.gg`, `7800 BIOS (U).rom`, `tos.img`, `Machines/`, `Databases/`.
@@ -55,7 +63,7 @@ Runtime updates overwrite `mupen64plus-input-sdl.so`, `systems.json`, `apps.json
 5. **Note on `Magic Knight Rayearth (Japan) (4M)`:** `(4M)` is the Sega revision code, not a 4MB RAM cart requirement (`yabasanshiro-pirry` passes `-r 3` anyway).
 
 ## Hardware Clocks & Standalone Controls (Verified)
-- **CPU:** Dynamic `ondemand` for 18 consoles; N64 (`standalone:mupen64plus-gliden64`) defaults to `performance` (locked 1.8 GHz), restored to `ondemand` on exit.
+- **CPU:** Dynamic `ondemand` for all non-N64 systems; N64 (`standalone:mupen64plus-gliden64`) defaults to `performance` (locked 1.8 GHz), restored to `ondemand` on exit.
 - **GPU:** Mali-G52 runs at max 800 MHz (`/sys/class/devfreq/fde60000.gpu`).
 - **RAM (DDR Controller):** `sclk_ddrc` is hardware-fixed at 1,056 MHz (`1056000000` Hz) permanently at boot by Rockchip miniloader on RG ARC-D (verified across in-game and main menu).
 - **N64 Frame Rate vs Saturn:** N64 Zelda titles run at an engine-level 20 FPS by design. GLideN64 shaders persist on the SD card in `$data/cache` across reboots (`EnableShadersStorage=True`).
