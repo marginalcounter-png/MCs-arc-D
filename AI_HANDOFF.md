@@ -5,7 +5,7 @@ Read this file first before suggesting commands. Host PC is **Linux Mint** (`x86
 ## Hardware & OS State
 - **Device:** Anbernic RG ARC-D (RK3566, 2 GB RAM, 640x480 IPS, 6 face buttons + D-pad, no analog sticks).
 - **Internal eMMC (`mmcblk0`):** Wiped with zeros (`dd if=/dev/zero`). Do not instruct wiping again. Unbrickable via Rockchip Maskrom (`2207:...` on `DC` port) if SD fails.
-- **Active OS:** `plumOS-RK3566 v0.2.4` on `TF1` (`mmcblk1`). `TF2` is empty.
+- **Active OS:** `plumOS-RK3566 v0.2.5` (delta runtime over `v0.2.4` Base OS; adds SD2 exFAT support, `Built-ins On TOP`, and `yabasanshiro-pirry` SH-2 sync fix) on `TF1` (`mmcblk1`, 90.0 GB free on `/storage/user`). `TF2` is empty.
   - OS/runtime root: `/storage/plumos-rk3566/frontend` (`GLIBC 2.36`, Python at `bin/plumos-python`).
   - User data root: `/storage/user` (`Roms/`, `BIOS/`, `updates/`).
 - **USB / ADB Rules:**
@@ -31,7 +31,7 @@ Read this file first before suggesting commands. Host PC is **Linux Mint** (`x86
 ## `plumOS` Update & Mandatory Backup Policy (`v0.2.5+`)
 - **Mandatory Pre-Update Backup Policy:** ALWAYS back up the entire system BEFORE any OS update (`bash ~/mcs-arc-d/scripts/backup-system.sh`, or `--both` to also mirror to `/storage/user/backups/`). Primary backup MUST live off-device on Mint (`~/plumos/backups/`); never write backups to `/storage` (`mmcblk1p4`, ~2.1 GB free).
 - **In-place vs. full image:** ONLY use `plumos-rk3566-runtime-X.Y.Z.tar.gz` (+ `.sha256`). **NEVER flash `plumOS-RK3566-vX.Y.Z.img.gz`** unless wiping the card (`img.gz` erases `/storage/user` and all mods).
-- **Files overwritten by runtime updates:** `mupen64plus-input-sdl.so`, `systems.json`, `apps.json`, `plumos-retroarch-launch`, `plumos-portmaster-port-launch`, `apps/portmaster/adapter/shims/mount`, and `bin/plumos-portmaster-mount-cleanup`.
+- **Files overwritten by runtime updates:** `mupen64plus-input-sdl.so`, `systems.json`, `apps.json`, `plumos-retroarch-launch`, `plumos-portmaster-port-launch`, `apps/portmaster/adapter/shims/mount`, and `bin/plumos-portmaster-mount-cleanup` (incremental updates like `v0.2.5` only replace files in `META/manifest.json`—inspect `tar -tzf` and `manifest.json` before re-applying).
 - **Update Steps:**
   1. Over `DC`, confirm `grep 'frontend' /proc/mounts` has 1 line and `plumos-storage-health status` is clean, then run `bash ~/mcs-arc-d/scripts/backup-system.sh`.
   2. Verify `sha256sum -c` on Mint, `rm -f /storage/user/updates/plumos-rk3566-runtime-*.tar.gz`, push new `.tar.gz`, verify remote `sha256sum`, `sync`.
@@ -44,7 +44,7 @@ Read this file first before suggesting commands. Host PC is **Linux Mint** (`x86
 
 ## Linux Mint Host PC Layout (`/home/mint`)
 - **`/home/mint/mcs-arc-d` (`~/mcs-arc-d`):** Local clone of this repo (`origin` -> `marginalcounter-png/MCs-arc-D`, `gh` CLI authenticated).
-- **`/home/mint/plumos` (`~/plumos`):** Working/backup folder (`plumOS-RK3566-v0.2.2.img.gz`, `updates/` `0.2.3`/`0.2.4` tarballs, `mupen64plus-input-sdl-orig.so`, compiled `mupen64plus-input-sdl.so`, `plumos-controller-ui` `v0.2.4` ELF copy, `mg1.rom.orig`, `msx-bios.tar`, helper scripts).
+- **`/home/mint/plumos` (`~/plumos`):** Working/backup folder (`plumOS-RK3566-v0.2.2.img.gz`, `updates/` `0.2.3`–`0.2.5` tarballs, `backups/` verified archives; `~/.bashrc` has `cb`/`co` PTY clipboard helpers, `mupen64plus-input-sdl-orig.so`, compiled `mupen64plus-input-sdl.so`, `plumos-controller-ui` `v0.2.4` ELF copy, `mg1.rom.orig`, `msx-bios.tar`, helper scripts).
 - **`/home/mint/ROMs-1G1R`:** Original untouched 1G1R `.zip` ROM collection (21 system folders including unused `Atari - Atari Jaguar (J64)` and `GCE - Vectrex`, plus untouched `.lyx` Lynx, `.zip` MSX/N64 backups).
 - **`/home/mint/Downloads/PS1_Games`:** Source Redump `.zip` archive collection for PS1.
 - **`/home/mint/Downloads/Minerva_Myrient`:** Downloads/staging directory (`Redump/` tree containing newly downloaded disc-based test games).
