@@ -7,14 +7,21 @@ trap 'rm -f "$TMP"' EXIT
 sudo adb get-state >/dev/null
 [ "$(sudo adb shell "grep -c 'frontend' /proc/mounts || true" | tr -d '\r')" = "1" ] || { echo "Extra mount on frontend!"; exit 1; }
 echo "Streaming backup to $OUT..."
-sudo adb exec-out "tar -cf - -C / flash storage/plumos-rk3566/system storage/plumos-rk3566/provision storage/plumos-rk3566/frontend storage/user/BIOS storage/user/Roms/PORTS 2>/run/plumos-353m/bk.err" | gzip -1 > "$TMP"
+if command -v pv >/dev/null; then
+  sudo adb exec-out "tar -cf - -C / flash storage/plumos-rk3566/system storage/plumos-rk3566/provision storage/plumos-rk3566/frontend storage/user/BIOS storage/user/Roms/PORTS 2>/run/plumos-353m/bk.err" | pv -pterb -s 4300M | gzip -1 > "$TMP"
+else
+  sudo adb exec-out "tar -cf - -C / flash storage/plumos-rk3566/system storage/plumos-rk3566/provision storage/plumos-rk3566/frontend storage/user/BIOS storage/user/Roms/PORTS 2>/run/plumos-353m/bk.err" | gzip -1 > "$TMP"
+fi
 ERR=$(sudo adb shell "cat /run/plumos-353m/bk.err 2>/dev/null || true; rm -f /run/plumos-353m/bk.err" | tr -d '\r')
 [ -z "$ERR" ] || echo "tar note: $ERR"
+echo "Verifying archive integrity..."
 gzip -t "$TMP" && tar -tzf "$TMP" >/dev/null
 mv "$TMP" "$OUT"; trap - EXIT
 if [ "${1:-}" = "--both" ]; then
+  echo "Mirroring to /storage/user/backups/..."
   sudo adb shell "mkdir -p /storage/user/backups"
   sudo adb push "$OUT" "/storage/user/backups/$(basename "$OUT")"
   sudo adb shell "sync"
 fi
+echo "Backup complete!"
 ls -lh "$OUT"
