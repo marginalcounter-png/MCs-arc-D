@@ -43,3 +43,13 @@ if "plumos-pm-exit-chord" not in t:
 PY
 sync
 '
+
+# PortMaster bind_directories + space-escaped mount cleanup fix
+sudo adb shell "[ -f $F/apps/portmaster/adapter/shims/mount.bak ] || cp $F/apps/portmaster/adapter/shims/mount $F/apps/portmaster/adapter/shims/mount.bak; [ -f $F/bin/plumos-portmaster-mount-cleanup.bak ] || cp $F/bin/plumos-portmaster-mount-cleanup $F/bin/plumos-portmaster-mount-cleanup.bak"
+sudo adb pull "$F/apps/portmaster/adapter/shims/mount" ~/plumos/pm-mount-shim
+sudo adb pull "$F/bin/plumos-portmaster-mount-cleanup" ~/plumos/pm-mount-cleanup
+sudo chown "$USER:$USER" ~/plumos/pm-mount-shim ~/plumos/pm-mount-cleanup
+python3 "$REPO_DIR/scripts/patch-portmaster-mounts.py" ~/plumos/pm-mount-shim ~/plumos/pm-mount-cleanup
+sudo adb push ~/plumos/pm-mount-shim "$F/apps/portmaster/adapter/shims/mount"
+sudo adb push ~/plumos/pm-mount-cleanup "$F/bin/plumos-portmaster-mount-cleanup"
+sudo adb shell "chmod 755 $F/apps/portmaster/adapter/shims/mount $F/bin/plumos-portmaster-mount-cleanup && sh -n $F/apps/portmaster/adapter/shims/mount $F/bin/plumos-portmaster-mount-cleanup && sync"
