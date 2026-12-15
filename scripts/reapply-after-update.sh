@@ -24,3 +24,22 @@ $F/bin/plumos-python -c "import json,pathlib; p=pathlib.Path(\"$F/config/fronten
 $F/bin/plumos-python -c "import json,pathlib; p=pathlib.Path(\"$F/config/frontend/apps.json\"); d=json.loads(p.read_text()); d[\"apps\"]=[x for x in d[\"apps\"] if x.get(\"id\")!=\"random_game\"]; d[\"apps\"].insert(0,{\"id\":\"random_game\",\"display_name\":\"Random Game\",\"kind\":\"tool\",\"launch_profile\":\"shell:\$PLUMOS_ROOT/bin/plumos-random-launch\",\"visible\":True,\"menu\":\"apps\"}); p.write_text(json.dumps(d,ensure_ascii=False,indent=2)+\"\n\")"
 sync && echo "Re-applied cleanly! Reboot handheld + run Refresh TOP."
 '
+
+# PortMaster universal F + START exit chord
+aarch64-linux-gnu-gcc -std=gnu99 -O2 -Wall -o ~/plumos/plumos-pm-exit-chord "$REPO_DIR/src/pm_exit_chord.c"
+aarch64-linux-gnu-nm -D ~/plumos/plumos-pm-exit-chord | grep -qE "GLIBC_2\.(3[789]|4)" && { echo "GLIBC > 2.36 detected!"; exit 1; }
+sudo adb push ~/plumos/plumos-pm-exit-chord "$F/bin/plumos-pm-exit-chord"
+sudo adb shell '
+F=/storage/plumos-rk3566/frontend; L=$F/bin/plumos-portmaster-port-launch
+chmod 755 $F/bin/plumos-pm-exit-chord; [ -f "$L.bak" ] || cp "$L" "$L.bak"
+$F/bin/plumos-python - << "PY"
+import pathlib
+p = pathlib.Path("/storage/plumos-rk3566/frontend/bin/plumos-portmaster-port-launch")
+t = p.read_text()
+if "plumos-pm-exit-chord" not in t:
+    t = t.replace("cleanup_done=1\n", "cleanup_done=1\n  [ -n \"${chord_pid:-}\" ] && kill -TERM \"$chord_pid\" 2>/dev/null || true\n", 1)
+    t = t.replace("wait \"$child\"\n", "[ -x \"${PLUMOS_ROOT}/bin/plumos-pm-exit-chord\" ] && { \"${PLUMOS_ROOT}/bin/plumos-pm-exit-chord\" \"$$\" \"$child\" </dev/null >/dev/null 2>&1 & chord_pid=$!; }\nwait \"$child\"\n", 1)
+    p.write_text(t)
+PY
+sync
+'
