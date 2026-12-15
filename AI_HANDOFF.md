@@ -80,3 +80,24 @@ Read this file first before suggesting commands. Host PC is **Linux Mint** (`x86
 - **Random Game:** Updated `scripts/plumos-random-launch` to include `ports` via `plumos-portmaster-port-launch`.
 - **PortMaster Exit (`src/pm_exit_chord.c`):** Compiled binary `/storage/plumos-rk3566/frontend/bin/plumos-pm-exit-chord` hooked into `bin/plumos-portmaster-port-launch` (`.bak` saved). Watches `retrogame_joypad` (`event3`) for **`F + START`** (`BTN_MODE + BTN_START`) and exits the port process group cleanly (`SIGTERM` -> `SIGKILL`, `PR_SET_PDEATHSIG` stops helper on normal exit).
 - **PortMaster Mount Cleanup Fix (`scripts/patch-portmaster-mounts.py`):** Patched `apps/portmaster/adapter/shims/mount` and `bin/plumos-portmaster-mount-cleanup` (`.bak` saved) so PortMaster `bind_directories` mounts under `state/portmaster/{home,data/upstream}` (and `\040` space-escaped paths in `/proc/self/mountinfo`) unmount on port exit instead of holding `/storage/plumos-rk3566/frontend` busy and cancelling `Shutdown`/`Reboot`.
+
+## PortMaster Porting, Audio Routing & Display Rotation Notes
+
+### 1. RG ARC-D KMSDRM RGA Rotation
+- The RG ARC-D display is physically a portrait panel (480x640) mounted horizontally.
+- Standard KMSDRM outputs 90° sideways.
+- Use plumOS's rotated SDL2: `/storage/plumos-rk3566/frontend/lib/rgb10max3/libSDL2-2.0.so.0`.
+- **Mandatory Variable**: `rgb10max3/libSDL2` formats its RGA path using `%s/lib/rgb10max3/librga.so.2` from `PLUMOS_ROOT`. Always export:
+  `export PLUMOS_ROOT="/storage/plumos-rk3566/frontend"`
+  prior to launching, otherwise RGA initialization fails and DRM page flips can hang in `[D] __flush_work`.
+
+### 2. OpenAL / ALSA Hotplug Deadlock Bypass
+- plumOS defaults ALSA to `libasound_module_pcm_plumos_hotplug.so`.
+- On low-latency OpenAL ports, buffer underruns during startup reset the hardware PCM to `PREPARED`, while `plumos_hotplug` retains a full buffer (`avail=0`), entering an infinite `wait() -> 1 -> avail() -> 0` polling loop (silent audio and frozen beat clocks).
+- For affected ports, generate a temporary `/tmp/<game>-asound.conf` routing directly to `plughw:0,0` via `softvol`:
+  Route `pcm.plumos_output` and `pcm.!default` through `type softvol` to `slave.pcm "plughw:0,0"` controlling `Soft Volume Master` on card 0.
+  Set `export ALSA_CONFIG_PATH=/tmp/<game>-asound.conf`, `export AUDIODEV=plumos_output`, and clean up the file on exit. Hardware volume buttons still work.
+
+### 3. Mach-O / Machismo Ports on SD Cards
+- macOS `.pkg` extractions place game assets in `*.app/Contents/Resources/data`. Because FAT32/exFAT cannot store symlinks, ensure asset paths match the hardcoded relative resource paths in the binary.
+- Disable redundant `gptokeyb` if the game supports SDL2 gamepads natively; `plumos-pm-exit-chord` (`F + START`) handles exit chord detection independently.
