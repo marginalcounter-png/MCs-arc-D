@@ -13,7 +13,7 @@ Read this file first before suggesting commands. Host PC is **Linux Mint** (`x86
   - Under booted `plumOS` (`2207:0006`): use **plain `sudo adb`** (do **NOT** use `ADB_LIBUSB=1`, which hangs `adb push` under `plumOS`; `ADB_LIBUSB=1` was only for Android Recovery).
   - Avoid cheap `5136:4678` USB SD reader (drops writes). Use `DC` ADB (`tar` + `adb push` for multi-file folders).
 
-## Active Library (19 ROM Consoles + 2 Built-ins + Random Game)
+## Active Library (21 Active Systems + 2 Built-ins + Random Game)
 - Populated `Roms/` folders: `FC`, `SFC`, `GB`, `GBC`, `GBA`, `MD`, `MS`, `GG`, `THIRTYTWOX`, `PCE`, `SGX`, `N64` (uncompressed `.z64`), `NGP`, `NGPC`, `WS`, `WSC`, `LYNX` (`.lnx` in `.zip`), `MSX` (uncompressed `.rom`), `RANDOM` (`Random Game.rnd`), plus built-ins `2048` and `Mr.Boom`.
 - Intentionally removed: `JAGUAR`, `VECTREX`, `PS2`.
 
@@ -60,3 +60,8 @@ Runtime updates overwrite `mupen64plus-input-sdl.so`, `systems.json`, `apps.json
 - **RAM (DDR Controller):** `sclk_ddrc` is hardware-fixed at 1,056 MHz (`1056000000` Hz) permanently at boot by Rockchip miniloader on RG ARC-D (verified across in-game and main menu).
 - **N64 Frame Rate vs Saturn:** N64 Zelda titles run at an engine-level 20 FPS by design. GLideN64 shaders persist on the SD card in `$data/cache` across reboots (`EnableShadersStorage=True`).
 - **Standalone Emulator Menu/Exit on RG ARC:** Uses the physical **`F`** (`FN`) button (`BTN_MODE` / event3). Standalone emulators (`yabasanshiro-pirry`, `PPSSPP`, `DraStic`) do not use `SELECT + START` chords because the hardware has a dedicated `F` key.
+
+## PortMaster Setup (`PORTS`)
+- **Initialized:** `plumos-portmaster-runtime prepare` (`2026.06.23-0015`); `state/portmaster/libs/` holds `mono-6.12.0.122-aarch64.squashfs` (unpacked on demand into `state/portmaster/runtime-cache/` via `adapter/shims/mount`).
+- **Active Ports (`/storage/user/Roms/PORTS`):** `Lode Runner Online.sh` (`PortsMaster-MV`, `aarch64` only; `PORT_32BIT=Y` `armhf` ports are unsupported on `plumOS-RK3566`).
+- **Random Game:** Updated `scripts/plumos-random-launch` to include `ports` via `plumos-portmaster-port-launch`.

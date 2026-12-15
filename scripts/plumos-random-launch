@@ -6,7 +6,7 @@ export PLUMOS_BIOS_ROOT="${PLUMOS_BIOS_ROOT:-/storage/user/BIOS}"
 exec "$ROOT/bin/plumos-python" - "$@" << 'PY'
 import datetime, json, os, random, sys
 root, rom_root = os.environ["PLUMOS_ROOT"], os.environ["PLUMOS_ROM_ROOT"]
-skip = {"ports", "pyxel", "music", "2048", "vmu", "ps2", "random"}
+skip = {"pyxel", "music", "2048", "vmu", "ps2", "random"}
 sys_ov = {}
 ov_path = f"{root}/state/frontend/core-overrides.json"
 if os.path.isfile(ov_path):
@@ -47,6 +47,8 @@ except Exception: pass
 if prof.startswith("standalone:"):
     os.environ["PLUMOS_STANDALONE_CPU_POLICY"] = cpu
     cmd = [f"{root}/bin/plumos-standalone-launch", prof.split(":", 1)[1], rom]
+elif prof == "external:port":
+    cmd = [f"{root}/bin/plumos-portmaster-port-launch", rom]
 else:
     cmd = [f"{root}/bin/plumos-retroarch-launch", "--system", s["id"], "--core", f"{root}/cores/{prof.split(':', 1)[1]}_libretro.so", "--rom", rom, "--cpu", cpu]
 os.execv(cmd[0], cmd)
