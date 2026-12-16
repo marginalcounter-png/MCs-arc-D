@@ -13,8 +13,8 @@ Read this file first before suggesting commands. Host PC is **Linux Mint** (`x86
   - Under booted `plumOS` (`2207:0006`): use **plain `sudo adb`** (do **NOT** use `ADB_LIBUSB=1`, which hangs `adb push` under `plumOS`; `ADB_LIBUSB=1` was only for Android Recovery).
   - Avoid cheap `5136:4678` USB SD reader (drops writes). Use `DC` ADB (`tar` + `adb push` for multi-file folders).
 
-## Active Library (21 ROM/Port Systems + 2 Built-ins + Random Game)
-- Populated `Roms/` folders: `FC`, `SFC`, `GB`, `GBC`, `GBA`, `MD`, `MS`, `GG`, `THIRTYTWOX`, `PCE`, `SGX`, `N64` (uncompressed `.z64`), `SATURN` (`.chd`), `PS` (`.chd`), `NGP`, `NGPC`, `WS`, `WSC`, `LYNX` (`.lnx` in `.zip`), `MSX` (uncompressed `.rom`), `PORTS` (`Lode Runner Online.sh`), `RANDOM` (`Random Game.rnd`), plus built-ins `2048` and `Mr.Boom`.
+## Active Library (22 ROM/Port Systems + 2 Built-ins + Random Game)
+- Populated `Roms/` folders: `FC`, `SFC`, `GB`, `GBC`, `GBA`, `MD`, `MS`, `GG`, `THIRTYTWOX`, `PCE`, `SGX`, `N64` (uncompressed `.z64`), `SATURN` (`.chd`), `PS` (`.chd`), `NGP`, `NGPC`, `WS`, `WSC`, `LYNX` (`.lnx` in `.zip`), `MSX` (uncompressed `.rom`), `CPS3` (`redearth.zip` via `retroarch:fbneo`), `PORTS` (`Lode Runner Online.sh`), `RANDOM` (`Random Game.rnd`), plus built-ins `2048` and `Mr.Boom`.
 - Intentionally removed: `JAGUAR`, `VECTREX`, `PS2`.
 
 ## Custom Modifications & Backups
@@ -45,7 +45,7 @@ Read this file first before suggesting commands. Host PC is **Linux Mint** (`x86
 ## Linux Mint Host PC Layout (`/home/mint`)
 - **`/home/mint/mcs-arc-d` (`~/mcs-arc-d`):** Local clone of this repo (`origin` -> `marginalcounter-png/MCs-arc-D`, `gh` CLI authenticated).
 - **`/home/mint/plumos` (`~/plumos`):** Working/backup folder (`plumOS-RK3566-v0.2.2.img.gz`, `updates/` `0.2.3`–`0.2.5` tarballs, `backups/` verified archives; `~/.bashrc` has `cb`/`co` PTY clipboard helpers, `mupen64plus-input-sdl-orig.so`, compiled `mupen64plus-input-sdl.so`, `plumos-controller-ui` `v0.2.4` ELF copy, `mg1.rom.orig`, `msx-bios.tar`, helper scripts).
-- **`/home/mint/ROMs-1G1R`:** Original untouched 1G1R `.zip` ROM collection (21 system folders including unused `Atari - Atari Jaguar (J64)` and `GCE - Vectrex`, plus untouched `.lyx` Lynx, `.zip` MSX/N64 backups).
+- **`/home/mint/ROMs-1G1R`:** Original untouched 1G1R `.zip` ROM collection (24 system folders including `Capcom - CP System III`, `PS1`, unused `Atari - Atari Jaguar (J64)` and `GCE - Vectrex`, plus untouched `.lyx` Lynx, `.zip` MSX/N64 backups).
 - **`/home/mint/Downloads/PS1_Games`:** Source Redump `.zip` archive collection for PS1.
 - **`/home/mint/Downloads/Minerva_Myrient`:** Downloads/staging directory (`Redump/` tree containing newly downloaded disc-based test games).
 - **`/home/mint/Documents/files/Emulation/Bios pack`:** Original untouched BIOS source folders (`extract_to_sytem_folder/`, `Dreamcast/`, `ps1/`, `ps2/`).
@@ -54,6 +54,7 @@ Read this file first before suggesting commands. Host PC is **Linux Mint** (`x86
 ## PlayStation Setup (`PS`)
 - **Folder & Format:** `/storage/user/Roms/PS/` (`PS` priority 10 in `systems.json`; `.chd` converted from Redump `.bin/.cue` via `scripts/push-ps1-chd.sh` using HDD-safe `ionice -c 3 nice -n 15 -np 2` and `--convert-only`/`--push-only`).
 - **Default Emulator & BIOS:** `retroarch:pcsx_rearmed` (`ondemand` CPU; `scph5500.bin`, `scph5501.bin`, `scph5502.bin` in `/storage/user/BIOS`).
+- **Per-Game Overrides:** `Tetris - The Grand Master (PSX).chd` (ZN-2 arcade conversion v1.3 with CD-DA) uses `retroarch:swanstation_malisx2` (pcsx_rearmed hangs on its VSync wait loop). All other PS1 games remain on default `pcsx_rearmed`.
 
 ## Sega Saturn Setup (`SATURN`)
 - **Folder & Format:** `/storage/user/Roms/SATURN/` (`.chd` converted from Redump `.bin/.cue` via `chdman createcd`; supported extensions: `ccd, cue, chd, iso, m3u, bin`).
