@@ -1,0 +1,22 @@
+back = tab
+start = esc
+guide = esc
+
+a = enter
+b = ctrl
+x = leftshift
+y = space
+l3 = 1
+r3 = 7
+
+l1 = a
+r1 = d
+l2 = insert
+r2 = pageup
+
+up = up
+down = down
+left = left
+right = right
+left_analog_as_mouse = false
+right_analog_as_mouse = false
