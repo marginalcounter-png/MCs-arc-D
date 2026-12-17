@@ -1,0 +1,70 @@
+# RG ARC-D Porting & Modding Playbook (plumOS-RK3566)
+
+A reference for PortMaster ports, Doom mods, and custom engines on Anbernic RG ARC-D.
+
+---
+
+## 1. Hardware & OS Guardrails
+- **SoC & RAM:** Rockchip RK3566 (Quad Cortex-A55 @ 1.8 GHz, Mali-G52 GPU @ 800 MHz, 2 GB LPDDR4).
+- **Display Rotation:** Physical 480x640 portrait panel rotated 90° via `PLUMOS_ROOT/lib/rgb10max3/libSDL2-2.0.so.0` + `librga.so.2`. Always export `PLUMOS_ROOT` and preserve `rgb10max3/libSDL2`.
+- **GLIBC Cap:** `plumOS` uses **GLIBC 2.36**. Never link binaries requiring `GLIBC_2.38+`. If newer symbols appear (e.g. `fmod@GLIBC_2.38`), wrap down using `-Wl,--wrap=` and `dlvsym` to `GLIBC_2.17`.
+- **LD_PRELOAD Rule:** Never overwrite `export LD_PRELOAD="..."`. Always append:
+  `export LD_PRELOAD="<libs>${LD_PRELOAD:+:$LD_PRELOAD}"`
+  to preserve `libplumos-drm-share.so` and `exec-guard`.
+
+---
+
+## 2. RG ARC-D 10-Button Mapping (`gptokeyb`)
+The ARC-D has **0 analog sticks**, 6 face buttons, and 4 shoulders.
+`retrogame_joypad` maps to `gptokeyb` as:
+- D-Pad: `up`, `down`, `left`, `right` (Movement / Menus)
+- Bottom row: `a` (b1 - Use/Confirm), `b` (b0 - Attack/Cancel), `r3` (b12 - C button)
+- Top row: `x` (b2 - Alt-Attack/Map), `y` (b3 - Jump), `l3` (b11 - Z button / Crouch)
+- Shoulders: `l1` (b4), `r1` (b5 - Strafe L/R or Brake/Gas)
+- Triggers: `l2` (b6), `r2` (b7 - Look Down/Up or Cam L/R)
+- Center: `back` (b8 - Select), `start` (b9 - Start)
+- Exit: `F + START` (`BTN_MODE + BTN_START` -> `plumos-pm-exit-chord`)
+
+### Fast-Reboot Race Condition Fix
+When games start fast from Linux RAM cache, they can outrun `gptokeyb`'s `/dev/uinput` creation. Add this wait loop in port launch scripts between `gptokeyb &` and the executable:
+`i=0; while [ "$i" -lt 15 ]; do grep -qs "Fake Keyboard" /sys/class/input/event*/device/name 2>/dev/null && break; sleep 0.1 2>/dev/null || { sleep 1; break; }; i=$((i+1)); done`
+
+---
+
+## 3. How to Add Any Mod to `Doom Engines`
+Path: `/storage/user/Roms/PORTS/doomengines/`. Engines: GZDoom 4.14.2, 4.11.3, Crispy Doom 7.0.0.
+
+1. Put `.pk3`, `.wad`, or `.zip` files in `ports/doomengines/mods/` (filenames lowercase!).
+2. Base IWADs in `iwads/`: `freedoom1.wad`, `freedoom2.wad`, `doom19s.wad` (or add `doom.wad` / `doom2.wad`).
+3. Create `doomfiles/<Category>/<Name>.doom`:
+```ini
+ENGINE=gzdoom_4.14.2/gzdoom
+IWAD=iwads/freedoom2.wad
+MOD=mods/your_mod.pk3
+INI=configs/gzdoom/your_mod.ini
+-- end --
+
+---
+
+## 3. How to Add Any Mod to `Doom Engines`
+Path: `/storage/user/Roms/PORTS/doomengines/`. Engines: GZDoom 4.14.2, 4.11.3, Crispy Doom 7.0.0.
+
+1. Put `.pk3`, `.wad`, or `.zip` files in `ports/doomengines/mods/` (filenames lowercase!).
+2. Base IWADs in `iwads/`: `freedoom1.wad`, `freedoom2.wad`, `doom19s.wad` (or add `doom.wad` / `doom2.wad`).
+3. Create `doomfiles/<Category>/<Name>.doom`:
+   ENGINE=gzdoom_4.14.2/gzdoom
+   IWAD=iwads/freedoom2.wad
+   MOD=mods/your_mod.pk3
+   INI=configs/gzdoom/your_mod.ini
+   -- end --
+4. Auto-Aim & Freelook in `.ini`:
+   - Classic Doom (no vertical look): `autoaim=35` in `gzdoom.ini`.
+   - Modern Freelook (manual look on L2/R2): `autoaim=0` and `cl_doautoaim=false` in `<your_mod>.ini`.
+
+---
+
+## 4. Packaging & Staging Rules
+1. Stage in user-owned folders (`~/plumos/`).
+2. Throttle mechanical HDD: `nice -n 15` / `ionice -c 3`.
+3. Keep terminal pastes under **1.5 KB** to prevent Mint PTY buffer drops.
+4. Pack directories into `.tar` archives before pushing over ADB.
