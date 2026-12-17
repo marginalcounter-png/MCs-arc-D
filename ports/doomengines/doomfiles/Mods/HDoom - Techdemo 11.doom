@@ -1,0 +1,5 @@
+ENGINE=gzdoom_4.14.2/gzdoom
+IWAD=iwads/freedoom2.wad
+MOD=mods/m12-hdoom_techdemo11.pk3
+INI=configs/gzdoom/hdoom_techdemo11.ini
+-- end --

@@ -13,3 +13,7 @@
 
 __pycache__/
 *.pyc
+
+# mod payloads stay out of git (re-copy from ~/Downloads)
+*.pk3
+*.wad

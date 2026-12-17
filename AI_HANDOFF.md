@@ -109,3 +109,8 @@ Read this file first before suggesting commands. Host PC is **Linux Mint** (`x86
 ### 3. Mach-O / Machismo Ports on SD Cards
 - macOS `.pkg` extractions place game assets in `*.app/Contents/Resources/data`. Because FAT32/exFAT cannot store symlinks, ensure asset paths match the hardcoded relative resource paths in the binary.
 - Disable redundant `gptokeyb` if the game supports SDL2 gamepads natively; `plumos-pm-exit-chord` (`F + START`) handles exit chord detection independently.
+
+## Doom Engines Mod Library (Installed)
+- **Installed:** `HDoom Techdemo 11` (`mods/m12-hdoom_techdemo11.pk3`, 68 MB) -> `doomfiles/Mods/HDoom - Techdemo 11.doom` -> `configs/gzdoom/hdoom_techdemo11.ini` (`autoaim=0`, `cl_doautoaim=false`; L2/R2 freelook works because base INI already maps `Ins/PgUp`). IWAD `freedoom2.wad`. Otherwise `mods/` holds only `.gitkeep`.
+- `Doom Engines.sh`, `main.lua`, `arc-d.gptk`, `radio.txt` untouched (`radio.txt` = 2). Base `gzdoom.ini` untouched (15,869 B, `autoaim=35`).
+- `reapply-after-update.sh` needs no doomengines entry: mods live under `/storage/user/Roms/PORTS/doomengines/`, never overwritten by runtime updates. PK3 restore source: `~/Downloads/Hdoom/`.

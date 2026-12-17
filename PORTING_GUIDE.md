@@ -69,3 +69,7 @@ Path: `/storage/user/Roms/PORTS/doomengines/`. Engines: GZDoom 4.14.2, 4.11.3, C
 2. Throttle mechanical HDD: `nice -n 15` / `ionice -c 3`.
 3. Keep terminal pastes under **1.5 KB** to prevent Mint PTY buffer drops.
 4. Pack directories into `.tar` archives before pushing over ADB.
+
+### 3.1 Verified Mod Installs
+- **HDoom Techdemo 11** (`m12-hdoom_techdemo11.pk3`, 68 MB, MD5 `dcb3a1527ffca9237b762a650d90e9bb`): `IWAD=iwads/freedoom2.wad`, own `configs/gzdoom/hdoom_techdemo11.ini` (`autoaim=0`), descriptor `doomfiles/Mods/HDoom - Techdemo 11.doom`. MD3/ZScript-heavy — uneven FPS on `ondemand` is expected, not a bug.
+- Mod payloads (`*.pk3`, `*.wad`) are gitignored; only `.doom` descriptors and per-mod `.ini` files are committed.
