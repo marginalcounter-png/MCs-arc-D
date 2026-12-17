@@ -1,0 +1,49 @@
+diff --git a/src/DETHRACE/common/intrface.c b/src/DETHRACE/common/intrface.c
+index 003fa8e..63a8d4e 100644
+--- a/src/DETHRACE/common/intrface.c
++++ b/src/DETHRACE/common/intrface.c
+@@ -444,7 +444,7 @@ int DoInterfaceScreen(tInterface_spec* pSpec, int pOptions, int pCurrent_choice)
+             }
+         }
+ 
+-        if (PDKeyDown(KEY_RETURN) || PDKeyDown(KEY_KP_ENTER) || (gTyping_slot < 0 && PDKeyDown(KEY_SPACE)) || (gMouse_in_use && mouse_in_somewhere && mouse_down)) {
++        if (PDKeyDown(KEY_RETURN) || PDKeyDown(KEY_KP_ENTER) || PDKeyDown(KEY_SPACE) || (gMouse_in_use && mouse_in_somewhere && mouse_down)) {
+             DRS3StartSound(gEffects_outlet, 3004);
+             go_ahead = pSpec->go_ahead_allowed[gCurrent_mode];
+             if (pSpec->go_ahead_proc[gCurrent_mode]) {
+@@ -477,17 +477,13 @@ int DoInterfaceScreen(tInterface_spec* pSpec, int pOptions, int pCurrent_choice)
+             }
+             if (pSpec->typeable[gCurrent_mode]) {
+                 if (gTyping_slot < 0 && !gAlways_typing) {
+-                    go_ahead = 0;
+-                    gTyping_slot = gCurrent_choice;
+                     pSpec->get_original_string(1, gCurrent_choice, the_str, &the_max);
+-                    StartTyping(gTyping_slot, the_str, the_max);
+-                    gTyping = 1;
+-                } else {
+-                    KillCursor(gCurrent_choice);
+-                    RecopyAreas(pSpec, copy_areas);
+-                    RollLettersIn();
+-                    PDScreenBufferSwap(0);
++                    StartTyping(gCurrent_choice, the_str, the_max);
+                 }
++                KillCursor(gCurrent_choice);
++                RecopyAreas(pSpec, copy_areas);
++                RollLettersIn();
++                PDScreenBufferSwap(0);
+             }
+         } else {
+             if (gTyping_slot >= 0 && !escaped) {
+diff --git a/src/DETHRACE/common/loadsave.c b/src/DETHRACE/common/loadsave.c
+index 9cf6016..21284ac 100644
+--- a/src/DETHRACE/common/loadsave.c
++++ b/src/DETHRACE/common/loadsave.c
+@@ -705,7 +705,7 @@ void GetSaveName(int pStarting_to_type, int pCurrent_choice, char* pString, int*
+     } else {
+         if (pStarting_to_type) {
+             BlankSlot(pCurrent_choice, strlen(GetMiscString(kMiscString_Empty)), 12);
+-            *pString = '\0';
++            sprintf(pString, "CARMA %d", pCurrent_choice + 1);
+         } else {
+             strcpy(pString, GetMiscString(kMiscString_Empty));
+         }

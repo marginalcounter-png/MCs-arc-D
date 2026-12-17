@@ -1,0 +1,4 @@
+# Carmageddon (`dethrace-labs`, RG ARC-D / plumOS-RK3566)
+- Cross-compiled `dethrace-labs/dethrace` (`aarch64`, `-DDETHRACE_PLATFORM_SDL2=ON -DDETHRACE_PLATFORM_SDL_DYNAMIC=ON -DDETHRACE_SOUND_ENABLED=ON`) + `dethrace-arc-d.patch` (auto-confirm New Game/Save slots without keyboard) + `fmod_wrap.c` (`-Wl,--wrap=fmod` -> `fmod@GLIBC_2.17`, keeping `GLIBC <= 2.34`).
+- Assets: GOG *Max Pack* `CARMA/DATA/` + `CARMA/MUSIC/Track02..09.ogg` in `/storage/user/Roms/PORTS/carmageddon/`.
+- Controls (`dethrace.gptk` + `KEYMAP_0.TXT`): D-Pad L/R = Steer/Menus (`numpad4`/`6`), D-Pad U/D = Zoom/Menus, `R1` = Gas (`r`), `L1` = Brake (`x`), `B` = Handbrake (`space`), `A` = Confirm (`enter`), `Y` = Repair (`backspace`), `X` = Map (`tab`), `C` (`r3`) = Cockpit (`c`), `Z` (`l3`) = Recover (`insert`), `L2`/`R2` = Camera L/R, `SELECT`/`START` = Pause/Back (`esc`), `F + START` = Exit.
