@@ -14,7 +14,7 @@ Read this file first before suggesting commands. Host PC is **Linux Mint** (`x86
   - Avoid cheap `5136:4678` USB SD reader (drops writes). Use `DC` ADB (`tar` + `adb push` for multi-file folders).
 
 ## Active Library (22 ROM/Port Systems + 2 Built-ins + Random Game)
-- Populated `Roms/` folders: `FC`, `SFC`, `GB`, `GBC`, `GBA`, `MD`, `MS`, `GG`, `THIRTYTWOX`, `PCE`, `SGX`, `N64` (uncompressed `.z64`), `SATURN` (`.chd`), `PS` (`.chd`), `NGP`, `NGPC`, `WS`, `WSC`, `LYNX` (`.lnx` in `.zip`), `MSX` (uncompressed `.rom`), `CPS3` (`redearth.zip` via `retroarch:fbneo`), `PORTS` (`Lode Runner Online.sh`, `Crypt of the NecroDancer.sh`, `Carmageddon.sh`), `RANDOM` (`Random Game.rnd`), plus built-ins `2048` and `Mr.Boom`.
+- Populated `Roms/` folders: `FC`, `SFC`, `GB`, `GBC`, `GBA`, `MD`, `MS`, `GG`, `THIRTYTWOX`, `PCE`, `SGX`, `N64` (uncompressed `.z64`), `SATURN` (`.chd`), `PS` (`.chd`), `NGP`, `NGPC`, `WS`, `WSC`, `LYNX` (`.lnx` in `.zip`), `MSX` (uncompressed `.rom`), `CPS3` (`redearth.zip` via `retroarch:fbneo`), `PORTS` (`Lode Runner Online.sh`, `Crypt of the NecroDancer.sh`, `Carmageddon.sh`, `Carmageddon - Splat Pack.sh`), `RANDOM` (`Random Game.rnd`), plus built-ins `2048` and `Mr.Boom`.
 - Intentionally removed: `JAGUAR`, `VECTREX`, `PS2`.
 
 ## Custom Modifications & Backups
@@ -77,12 +77,12 @@ Read this file first before suggesting commands. Host PC is **Linux Mint** (`x86
 
 ## PortMaster Setup (`PORTS`)
 - **Initialized:** `plumos-portmaster-runtime prepare` (`2026.06.23-0015`); `state/portmaster/libs/` holds `mono-6.12.0.122-aarch64.squashfs` (unpacked on demand into `state/portmaster/runtime-cache/` via `adapter/shims/mount`).
-- **Active Ports (`/storage/user/Roms/PORTS`):** `Lode Runner Online.sh`, `Crypt of the NecroDancer.sh`, `Carmageddon.sh` (Mach-O ARM64 via machismo GOG build, direct `softvol` ALSA routing bypass, `rgb10max3/libSDL2` RGA rotation) (`PortsMaster-MV`, `aarch64` only; `PORT_32BIT=Y` `armhf` ports are unsupported on `plumOS-RK3566`).
+- **Active Ports (`/storage/user/Roms/PORTS`):** `Lode Runner Online.sh`, `Crypt of the NecroDancer.sh`, `Carmageddon.sh`, `Carmageddon - Splat Pack.sh` (Mach-O ARM64 via machismo GOG build, direct `softvol` ALSA routing bypass, `rgb10max3/libSDL2` RGA rotation) (`PortsMaster-MV`, `aarch64` only; `PORT_32BIT=Y` `armhf` ports are unsupported on `plumOS-RK3566`).
 - **Random Game:** Updated `scripts/plumos-random-launch` to include `ports` via `plumos-portmaster-port-launch`.
 - **PortMaster Exit (`src/pm_exit_chord.c`):** Compiled binary `/storage/plumos-rk3566/frontend/bin/plumos-pm-exit-chord` hooked into `bin/plumos-portmaster-port-launch` (`.bak` saved). Watches `retrogame_joypad` (`event3`) for **`F + START`** (`BTN_MODE + BTN_START`) and exits the port process group cleanly (`SIGTERM` -> `SIGKILL`, `PR_SET_PDEATHSIG` stops helper on normal exit).
-- **Carmageddon (`ports/carmageddon/`):** `dethrace-labs` ARM64 (`SDL_DYNAMIC`, `fmod_wrap.c` `GLIBC<=2.34`, GOG `DATA`+`MUSIC`). `dethrace-arc-d.patch` skips keyboard name/save prompts (`CARMA 1..8`); `Carmageddon.sh` waits for `gptokeyb` `Fake Keyboard`.
+- **Carmageddon & Splat Pack (`ports/carmageddon/`, `/storage/user/Roms/PORTS/{carmageddon,carmasplat}`):** `dethrace-labs` ARM64 (`SDL_DYNAMIC`, `fmod_wrap.c` `GLIBC<=2.34`, GOG `CARMA` & `CARSPLAT` `DATA`+`MUSIC`). `dethrace-arc-d.patch` skips keyboard name/save prompts (`CARMA 1..8`); launchers wait for `gptokeyb` `Fake Keyboard`.
 - **RG ARC-D Port Controls (`gptokeyb` maps `C=r3`, `Z=l3`; `F+START` exits all ports):**
-  - *Carmageddon:* D-Pad L/R Steer/Menus (`numpad4`/`6`), U/D Zoom/Menus, `R1` Gas, `L1` Brake, `B` Handbrake, `A` Confirm, `Y` Repair, `X` Map, `C` Cockpit, `Z` Recover, `L2`/`R2` Cam L/R, `SELECT`/`START` `esc`.
+  - *Carmageddon & Splat Pack:* D-Pad L/R Steer/Menus (`numpad4`/`6`), U/D Zoom/Menus, `R1` Gas, `L1` Brake, `B` Handbrake, `A` Confirm, `Y` Repair, `X` Map, `C` Cockpit, `Z` Recover, `L2`/`R2` Cam L/R, `SELECT`/`START` `esc`.
   - *Lode Runner Online:* Native SDL2 gamepad + `gptokeyb2` mouse (`R2`/`C` left-click, `L1` right-click).
   - *NecroDancer:* Native SDL2 GameController bindings (`640x480` in `userconfig.json`).
 - **PortMaster Mount Cleanup Fix (`scripts/patch-portmaster-mounts.py`):** Patched `apps/portmaster/adapter/shims/mount` and `bin/plumos-portmaster-mount-cleanup` (`.bak` saved) so PortMaster `bind_directories` mounts under `state/portmaster/{home,data/upstream}` (and `\040` space-escaped paths in `/proc/self/mountinfo`) unmount on port exit instead of holding `/storage/plumos-rk3566/frontend` busy and cancelling `Shutdown`/`Reboot`.
