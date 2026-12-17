@@ -11,6 +11,7 @@ A reference for PortMaster ports, Doom mods, and custom engines on Anbernic RG A
 - **LD_PRELOAD Rule:** Never overwrite `export LD_PRELOAD="..."`. Always append:
   `export LD_PRELOAD="<libs>${LD_PRELOAD:+:$LD_PRELOAD}"`
   to preserve `libplumos-drm-share.so` and `exec-guard`.
+- **OpenAL / ALSA Bypass:** OpenAL apps (`love`, `gzdoom`, `NecroDancer`) deadlock on `plumos_hotplug`. Route `/tmp/<game>-asound.conf` via `softvol` to `plughw:0,0` with `ALSA_CONFIG_PATH`, `AUDIODEV=plumos_output`, and `ALSOFT_DRIVERS=alsa` (see `ports/doomengines/Doom Engines.sh`).
 
 ---
 
@@ -32,10 +33,10 @@ When games start fast from Linux RAM cache, they can outrun `gptokeyb`'s `/dev/u
 ---
 
 ## 3. How to Add Any Mod to `Doom Engines`
-Path: `/storage/user/Roms/PORTS/doomengines/`. Engines: GZDoom 4.14.2, 4.11.3, Crispy Doom 7.0.0.
+Path: `/storage/user/Roms/PORTS/doomengines/`. Use GZDoom 4.14.2 (default via `radio.txt=2`) or 4.11.3; avoid `crispydoom` (crashes on `pygame.libs`/`libdbus`).
 
 1. Put `.pk3`, `.wad`, or `.zip` files in `ports/doomengines/mods/` (filenames lowercase!).
-2. Base IWADs in `iwads/`: `freedoom1.wad`, `freedoom2.wad`, `doom19s.wad` (or add `doom.wad` / `doom2.wad`).
+2. Base IWADs in `iwads/`: `freedoom1.wad`, `freedoom2.wad`, `doom19s.wad` (Shareware blocks `-file` mods—use `freedoom1/2.wad` unless adding `doom.wad`/`doom2.wad`).
 3. Create `doomfiles/<Category>/<Name>.doom`:
 ```ini
 ENGINE=gzdoom_4.14.2/gzdoom
@@ -57,7 +58,7 @@ Path: `/storage/user/Roms/PORTS/doomengines/`. Engines: GZDoom 4.14.2, 4.11.3, C
    MOD=mods/your_mod.pk3
    INI=configs/gzdoom/your_mod.ini
    -- end --
-4. Auto-Aim & Freelook in `.ini`:
+4. Auto-Aim & Mali Tuning in `.ini` (always copy `configs/gzdoom/gzdoom.ini` so `640x480` + `gl_bloom=false` stay intact; stick to `ondemand`-friendly mods):
    - Classic Doom (no vertical look): `autoaim=35` in `gzdoom.ini`.
    - Modern Freelook (manual look on L2/R2): `autoaim=0` and `cl_doautoaim=false` in `<your_mod>.ini`.
 
