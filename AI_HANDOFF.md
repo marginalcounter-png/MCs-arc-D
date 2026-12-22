@@ -1,6 +1,6 @@
 # AI Handoff — MC's RG ARC-D
 
-Read this file first before suggesting commands. Host PC is **Linux Mint** (`x86_64` with `gcc-aarch64-linux-gnu` installed).
+Read this file first before suggesting commands. Host PC is **CachyOS** (`x86_64`, `niri` Wayland + `fish` + Alacritty, Btrfs + Limine/Snapper, 465 GB HDD, `aarch64-linux-gnu-gcc 16.2.0` / `glibc 2.44`).
 
 ## Hardware & OS State
 - **Device:** Anbernic RG ARC-D (RK3566, 2 GB RAM, 640x480 IPS, 6 face buttons + D-pad, no analog sticks).
@@ -29,12 +29,12 @@ Read this file first before suggesting commands. Host PC is **Linux Mint** (`x86
    - `.bak` backups exist on device for modified `.json`, launch scripts, and `mupen64plus-input-sdl-orig.so`.
 
 ## `plumOS` Update & Mandatory Backup Policy (`v0.2.5+`)
-- **Mandatory Pre-Update Backup Policy:** ALWAYS back up the entire system BEFORE any OS update (`bash ~/mcs-arc-d/scripts/backup-system.sh`, or `--both` to also mirror to `/storage/user/backups/`). Primary backup MUST live off-device on Mint (`~/plumos/backups/`); never write backups to `/storage` (`mmcblk1p4`, ~2.1 GB free).
+- **Mandatory Pre-Update Backup Policy:** ALWAYS back up the entire system BEFORE any OS update (`bash ~/mcs-arc-d/scripts/backup-system.sh`, or `--both` to also mirror to `/storage/user/backups/`). Primary backup MUST live off-device on the host PC (`~/plumos/backups/`); never write backups to `/storage` (`mmcblk1p4`, ~2.1 GB free).
 - **In-place vs. full image:** ONLY use `plumos-rk3566-runtime-X.Y.Z.tar.gz` (+ `.sha256`). **NEVER flash `plumOS-RK3566-vX.Y.Z.img.gz`** unless wiping the card (`img.gz` erases `/storage/user` and all mods).
 - **Files overwritten by runtime updates:** `mupen64plus-input-sdl.so`, `systems.json`, `apps.json`, `plumos-retroarch-launch`, `plumos-portmaster-port-launch`, `apps/portmaster/adapter/shims/mount`, and `bin/plumos-portmaster-mount-cleanup` (incremental updates like `v0.2.5` only replace files in `META/manifest.json`—inspect `tar -tzf` and `manifest.json` before re-applying).
 - **Update Steps:**
   1. Over `DC`, confirm `grep 'frontend' /proc/mounts` has 1 line and `plumos-storage-health status` is clean, then run `bash ~/mcs-arc-d/scripts/backup-system.sh`.
-  2. Verify `sha256sum -c` on Mint, `rm -f /storage/user/updates/plumos-rk3566-runtime-*.tar.gz`, push new `.tar.gz`, verify remote `sha256sum`, `sync`.
+  2. Verify `sha256sum -c` on the host PC, `rm -f /storage/user/updates/plumos-rk3566-runtime-*.tar.gz`, push new `.tar.gz`, verify remote `sha256sum`, `sync`.
   3. Unplug `DC` -> `START -> System Settings -> System Update` -> reboot -> check `Information`.
   4. Inspect new upstream scripts (`port-launch`, `shims/mount`, `mount-cleanup`, `retroarch-launch`, `settings.json`, `core-overrides.json`) before re-applying.
   5. Run `bash ~/mcs-arc-d/scripts/reapply-after-update.sh`, check for `WARN`, run `Refresh TOP`, and test N64, `Random Game`, Saturn, and PortMaster (`F + START` + clean `Shutdown`).
@@ -42,14 +42,15 @@ Read this file first before suggesting commands. Host PC is **Linux Mint** (`x86
 ## Pre-Installed BIOS Inventory (`/storage/user/BIOS`)
 - Already present on handheld: `saturn_bios.bin`, `dc/dc_boot.bin`, `dc/dc_flash.bin`, `scph5500.bin`, `scph5501.bin`, `scph5502.bin`, `bios_CD_E.bin`, `bios_CD_J.bin`, `bios_CD_U.bin`, `syscard3.pce`, `gba_bios.bin`, `gb_bios.bin`, `gbc_bios.bin`, `sgb_bios.bin`, `lynxboot.img`, `bios.gg`, `7800 BIOS (U).rom`, `tos.img`, `Machines/`, `Databases/`.
 
-## Linux Mint Host PC Layout (`/home/mint`)
-- **`/home/mint/mcs-arc-d` (`~/mcs-arc-d`):** Local clone of this repo (`origin` -> `marginalcounter-png/MCs-arc-D`, `gh` CLI authenticated).
-- **`/home/mint/plumos` (`~/plumos`):** Working/backup folder (`plumOS-RK3566-v0.2.2.img.gz`, `updates/` `0.2.3`–`0.2.5` tarballs, `backups/` verified archives; `~/.bashrc` has `cb`/`co` PTY clipboard helpers, `mupen64plus-input-sdl-orig.so`, compiled `mupen64plus-input-sdl.so`, `plumos-controller-ui` `v0.2.4` ELF copy, `mg1.rom.orig`, `msx-bios.tar`, helper scripts).
-- **`/home/mint/ROMs-1G1R`:** Original untouched 1G1R `.zip` ROM collection (24 system folders including `Capcom - CP System III`, `PS1`, unused `Atari - Atari Jaguar (J64)` and `GCE - Vectrex`, plus untouched `.lyx` Lynx, `.zip` MSX/N64 backups).
-- **`/home/mint/Downloads/PS1_Games`:** Source Redump `.zip` archive collection for PS1.
-- **`/home/mint/Downloads/Minerva_Myrient`:** Downloads/staging directory (`Redump/` tree containing newly downloaded disc-based test games).
-- **`/home/mint/Documents/files/Emulation/Bios pack`:** Original untouched BIOS source folders (`extract_to_sytem_folder/`, `Dreamcast/`, `ps1/`, `ps2/`).
-- **Mint CLI Tools Installed:** `adb`, `gcc-aarch64-linux-gnu`, `binutils-aarch64-linux-gnu`, `git`, `gh` (`cli.github.com` repo), `sshpass`, `lftp`, `python3`.
+## CachyOS Host PC Layout (`/home/mc`)
+- **Desktop & Shell:** `niri` (Wayland, split config in `~/.config/niri/cfg/`), `fish` default shell, Alacritty (`Ctrl+Shift+C/V`).
+  - `cb` / `co` in `~/.config/fish/functions/` (`wl-clipboard`): `cb` executes clipboard via `bash /tmp/cb.in 2>&1 | tee /tmp/cb.out`; `co` strips overwritten `\r` ticks, prints `lines (bytes)`, and warns if `>20KB`.
+  - Custom `niri` binds: `Scroll_Lock` swaps left/right mouse buttons (`~/.local/bin/toggle-mouse-hand`), `Print` = full screen, `Shift+Print` = region, `Ctrl+Print` = active window (plus `Ctrl+Shift+1/2/3`).
+- **`/home/mc/mcs-arc-d` (`~/mcs-arc-d`):** Local clone of this repo (`origin` -> `marginalcounter-png/MCs-arc-D`, `gh` authenticated).
+- **`/home/mc/plumos` (`~/plumos`):** Restored port archives (`carmageddon-port.tar`, `carmasplat-port.tar`, `msx-bios.tar`, `necrodancer.tar`; `backups/` awaits next `backup-system.sh` run over `DC`).
+- **`/home/mc/ROMs-1G1R`:** Restored 1G1R `.zip` ROM collection (all 24 folders including `Capcom - CP System III`, `PS1`, `Sega - Saturn`).
+- **CLI Tools Installed:** `adb` (`android-tools 37.0.1`), `chdman` (`mame-tools 0.289`), `aarch64-linux-gnu-gcc 16.2.0` (`glibc 2.44` — MUST check/wrap `GLIBC <= 2.36`!), `aarch64-linux-gnu-binutils 2.47`, `cmake 4.5.2`, `innoextract 1.9`, `gh 2.108.0`, `paru 2.2.1`, `base-devel`, `wine 11.23` (`ntsync-autoload`), `pv 1.12.7`, `wl-clipboard`, `python3`, `git`.
+- **External Backup (`backup0`):** 28.9 GB NTFS USB holding untouched `ROMs-1G1R`, `plumos/`, `Ricochet PC Collection.7z`, `mint-bashrc.txt`.
 
 ## PlayStation Setup (`PS`)
 - **Folder & Format:** `/storage/user/Roms/PS/` (`PS` priority 10 in `systems.json`; `.chd` converted from Redump `.bin/.cue` via `scripts/push-ps1-chd.sh` using HDD-safe `ionice -c 3 nice -n 15 -np 2` and `--convert-only`/`--push-only`).
@@ -64,8 +65,8 @@ Read this file first before suggesting commands. Host PC is **Linux Mint** (`x86
 ## Strict AI Guardrails (Avoid Past AI Mistakes)
 1. **`systems.json` Folder Lookup:** `plumOS` does NOT use `rom_dir`/`dir` keys. Always pick the lowest-`priority` entry in `directory_aliases` (e.g., `SATURN`, `N64`, `FC`), never fall back blindly to lowercase `id`. Also check `core-overrides.json` `system_overrides` before assuming defaults.
 2. **Verify Local Paths First:** Never guess subfolder names, extensions (`.zip`/`.7z`/`.chd`), or game titles inside `Minerva_Myrient` without checking first.
-3. **Mint Terminal Paste Limit:** Never give single `bash -c` pastes over ~1.5 KB (Mint's terminal PTY drops characters on huge pastes). Keep pastes short or save scripts in `scripts/`.
-4. **Root File Ownership:** `sudo adb pull` creates `root`-owned files on Mint; use `chown` or stage in user-owned `~/plumos/` instead of root-touched `/tmp` folders.
+3. **Clipboard (`cb`/`co`) & Output Hygiene:** User runs blocks via `cb` (`bash /tmp/cb.in`) and copies output via `co` (`wl-copy`, strips `\r`, prints `lines (bytes)`, warns `>20KB`). Keep pastes compact and NEVER run `\r` progress-bar flags (`rsync --info=progress2`, `pv`, `curl -#`, `dd status=progress`) inside `cb` (use quiet `cp`, `rsync --stats`, or redirect progress logs). Direct terminal commands run in `fish` (`$status`, not `$?`).
+4. **Root Ownership & Cross-GLIBC:** `sudo adb pull` creates `root`-owned files; use `chown` or stage in user-owned `~/plumos/`. Host cross-compiler ships **`GLIBC 2.44`** — always check built `aarch64` binaries with `aarch64-linux-gnu-nm -D` so they stay `GLIBC <= 2.36`.
 5. **Note on `Magic Knight Rayearth (Japan) (4M)`:** `(4M)` is the Sega revision code, not a 4MB RAM cart requirement (`yabasanshiro-pirry` passes `-r 3` anyway).
 
 ## Hardware Clocks & Standalone Controls (Verified)

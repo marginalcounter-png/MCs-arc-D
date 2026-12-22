@@ -67,7 +67,7 @@ Path: `/storage/user/Roms/PORTS/doomengines/`. Engines: GZDoom 4.14.2, 4.11.3, C
 ## 4. Packaging & Staging Rules
 1. Stage in user-owned folders (`~/plumos/`).
 2. Throttle mechanical HDD: `nice -n 15` / `ionice -c 3`.
-3. Keep terminal pastes under **1.5 KB** to prevent Mint PTY buffer drops.
+3. Keep pastes compact; NEVER pass `\r` progress-bar flags (`rsync --info=progress2`, `pv`, `curl -#`, `dd status=progress`) inside `cb` so `co` stays clean (default shell is `fish`; `cb` runs via `bash`).
 4. Pack directories into `.tar` archives before pushing over ADB.
 
 ### 3.1 Verified Mod Installs
