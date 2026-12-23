@@ -119,3 +119,11 @@ Read this file first before suggesting commands. Host PC is **CachyOS** (`x86_64
 - **Installed:** `HDoom Techdemo 11` (`mods/m12-hdoom_techdemo11.pk3`, 68 MB) -> `doomfiles/Mods/HDoom - Techdemo 11.doom` -> `configs/gzdoom/hdoom_techdemo11.ini` (`autoaim=0`, `cl_doautoaim=false`; L2/R2 freelook works because base INI already maps `Ins/PgUp`). IWAD `freedoom2.wad`. Otherwise `mods/` holds only `.gitkeep`.
 - `Doom Engines.sh`, `main.lua`, `arc-d.gptk`, `radio.txt` untouched (`radio.txt` = 2). Base `gzdoom.ini` untouched (15,869 B, `autoaim=35`).
 - `reapply-after-update.sh` needs no doomengines entry: mods live under `/storage/user/Roms/PORTS/doomengines/`, never overwritten by runtime updates. PK3 restore source: `~/Downloads/Hdoom/`.
+
+## Custom Media, Boxart & Random Video (Added Dec 23, 2026)
+- **Artwork (`/storage/user/Images/<system_id>/`):** Pushed **10,023 untouched original PNGs** (`3.65 GB`, incl. 127 screenshot fallbacks; `~85.0 GB` still free on `/storage/user`). View full-size boxart cards via **`X` (`Gallery`)** inside any game list.
+- **Timezone & GG Cleanup:** `settings.json` set to **`America/Bogota`**; unpatched `GG Aleste 3` removed (`364` GG games).
+- **`mpv 0.35.1` (`arm64` Bookworm, `GLIBC 2.36`):** Self-contained bundle (`211.2 MB`, `224` libs + `libOpenCL.so.1`) at `/storage/plumos-rk3566/frontend/apps/mpv/` (`ext4`), `--vo=drm --drm-connector=DSI-1 --video-rotate=90 --ao=alsa --audio-device=alsa/plumos_output`.
+- **`Random Video` (System #2, `sort_order: 2`) & `Ports → Videos`:**
+  - `videos_app` (`/storage/user/Roms/PORTS/videos/videos_app`, `GLIBC <= 2.34`) renders an `SDL2`+`SDL2_ttf` file browser over `/storage/user/Videos/` (or jumps straight to shuffled infinite playback with `--random`), forwarding `retrogame_joypad` evdev controls via `/tmp/mpv.sock` JSON IPC (`A` pause, D-pad L/R ±10s, `L2/R2` ±60s, `L1/R1` prev/next, D-pad U/D or `Z/C` vol, `Y` OSD, `B/SELECT/F+START` exit).
+  - Hooked in `systems.json` (`randomvideo`, `sort_order: 2`), `plumos-retroarch-launch` (line 4), and excluded from `plumos-random-launch`. Run `scripts/restore-random-video-hook.sh` if a plumOS runtime update resets those files.
