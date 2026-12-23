@@ -2,6 +2,9 @@
 
 Read this file first before suggesting commands. Host PC is **CachyOS** (`x86_64`, `niri` Wayland + `fish` + Alacritty, Btrfs + Limine/Snapper, 465 GB HDD, `aarch64-linux-gnu-gcc 16.2.0` / `glibc 2.44`).
 
+## Pending TODO — Remove Once Completed
+- **Missing boxart/screenshots (~327 on ARC-D, mostly WS/WSC WonderWitch `(Unl)` homebrew like `Artisan`, `3D Othello`, plus small NES/GBC/GBA/PCE/MSX gaps):** Neither `libretro-thumbnails` nor ScreenScraper had them. Next step: grab covers/screenshots from alternate sources (LaunchBox DB, MobyGames, GameFAQs, web search, or running the ROMs for captures), push originals to `/storage/user/Images/<system_id>/` (and Pegasus `media/`), **then delete this TODO section and `git push`.**
+
 ## Hardware & OS State
 - **Device:** Anbernic RG ARC-D (RK3566, 2 GB RAM, 640x480 IPS, 6 face buttons + D-pad, no analog sticks).
 - **Internal eMMC (`mmcblk0`):** Wiped with zeros (`dd if=/dev/zero`). Do not instruct wiping again. Unbrickable via Rockchip Maskrom (`2207:...` on `DC` port) if SD fails.
