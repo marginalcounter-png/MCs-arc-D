@@ -51,6 +51,7 @@ Read this file first before suggesting commands. Host PC is **CachyOS** (`x86_64
 - **`/home/mc/ROMs-1G1R`:** Restored 1G1R `.zip` ROM collection (all 24 folders including `Capcom - CP System III`, `PS1`, `Sega - Saturn`).
 - **CLI Tools Installed:** `adb` (`android-tools 37.0.1`), `chdman` (`mame-tools 0.289`), `aarch64-linux-gnu-gcc 16.2.0` (`glibc 2.44` — MUST check/wrap `GLIBC <= 2.36`!), `aarch64-linux-gnu-binutils 2.47`, `cmake 4.5.2`, `innoextract 1.9`, `gh 2.108.0`, `paru 2.2.1`, `base-devel`, `wine 11.23` (`ntsync-autoload`), `pv 1.12.7`, `wl-clipboard`, `python3`, `git`.
 - **External Backup (`backup0`):** 28.9 GB NTFS USB holding untouched `ROMs-1G1R`, `plumos/`, `Ricochet PC Collection.7z`, `mint-bashrc.txt`.
+- **Private PC Config Repo (`MCs-cachyos`):** Full CachyOS desktop tweaks (`niri/cfg/`, `fish/functions/`, `toggle-mouse-hand`, `packages.txt`, `restore.sh`) live in private repo `marginalcounter-png/MCs-cachyos` (`~/MCs-cachyos`). **Ask the user to run `cachy` in Alacritty and paste here** to read his full PC configuration files.
 
 ## PlayStation Setup (`PS`)
 - **Folder & Format:** `/storage/user/Roms/PS/` (`PS` priority 10 in `systems.json`; `.chd` converted from Redump `.bin/.cue` via `scripts/push-ps1-chd.sh` using HDD-safe `ionice -c 3 nice -n 15 -np 2` and `--convert-only`/`--push-only`).
