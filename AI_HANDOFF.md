@@ -2,9 +2,6 @@
 
 Read this file first before suggesting commands. Host PC is **CachyOS** (`x86_64`, `niri` Wayland + `fish` + Alacritty, Btrfs + Limine/Snapper, 465 GB HDD, `aarch64-linux-gnu-gcc 16.2.0` / `glibc 2.44`).
 
-## Pending TODO — Remove Once Completed
-- **`GG Aleste 3 (Japan) (En) (Aleste Collection).zip` (`Sega - Game Gear` / `GG`, CRC `5AE64731`):** Removed on CachyOS because the raw No-Intro `(Aleste Collection)` dump uses M2-specific altered/protected code and black-screens on standard Game Gear cores (`Genesis Plus GX`, `Gearsystem`). **Next time the RG ARC-D is connected over `DC`:** check `/storage/user/Roms/GG/` and remove it (or swap for a hardware-patched `.gg`), **then delete this TODO section from `AI_HANDOFF.md` and `git push`.** *(Original untouched zip remains on `backup0/ROMs-1G1R`.)*
-
 ## Hardware & OS State
 - **Device:** Anbernic RG ARC-D (RK3566, 2 GB RAM, 640x480 IPS, 6 face buttons + D-pad, no analog sticks).
 - **Internal eMMC (`mmcblk0`):** Wiped with zeros (`dd if=/dev/zero`). Do not instruct wiping again. Unbrickable via Rockchip Maskrom (`2207:...` on `DC` port) if SD fails.
