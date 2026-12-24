@@ -213,15 +213,15 @@ static void play_playlist(Pad *pad, const char *m3u_path, int start_idx, int shu
                     if (ev.value == 1) {
                         if (ev.code == BTN_A || ev.code == BTN_START) {
                             if (pad->f_down && ev.code == BTN_START) send_mpv("quit\n");
-                            else { send_mpv("cycle pause\n"); send_mpv("show-text \"${?pause==yes:Paused:Playing}  ${time-pos} / ${duration}\" 1500\n"); }
+                            else { send_mpv("cycle pause\n"); send_mpv("show-text \"${?pause==yes:Paused}${?pause==no:Playing}  ${time-pos} / ${duration}\" 1500\n"); }
                         } else if (ev.code == BTN_B || ev.code == BTN_SELECT) send_mpv("quit\n");
                         else if (ev.code == BTN_X || ev.code == BTN_R1) send_mpv("playlist-next\n");
                         else if (ev.code == BTN_L1) send_mpv("playlist-prev\n");
                         else if (ev.code == BTN_L2) { send_mpv("seek -60\n"); send_mpv("show-text \"-60s  ${time-pos} / ${duration}\" 1200\n"); }
                         else if (ev.code == BTN_R2) { send_mpv("seek 60\n"); send_mpv("show-text \"+60s  ${time-pos} / ${duration}\" 1200\n"); }
                         else if (ev.code == BTN_Y) send_mpv("show-text \"${filename}\\n${time-pos} / ${duration}\" 2500\n");
-                        else if (ev.code == BTN_Z) { send_mpv("cycle sub-visibility\n"); send_mpv("show-text \"Subtitles: ${?sub-visibility==yes:ON:OFF}\" 1200\n"); }
-                        else if (ev.code == BTN_C) send_mpv("show-text \"${filename}\\nSubs: ${?sub-visibility==yes:ON:OFF}  Vol: ${volume}%\" 1500\n");
+                        else if (ev.code == BTN_Z) { send_mpv("cycle sub-visibility\n"); send_mpv("show-text \"Subs: ${?sub-visibility==yes:ON}${?sub-visibility==no:OFF} (track ${sid})\" 1200\n"); }
+                        else if (ev.code == BTN_C) send_mpv("show-text \"${filename}\\nSubs: ${?sub-visibility==yes:ON}${?sub-visibility==no:OFF} (${sid})  Vol: ${volume}%\" 1500\n");
                     }
                 } else if (ev.type == EV_ABS && (ev.code == 0 || ev.code == 1)) {
                     int d = axis_dir(ev.value, pad->ax_min[ev.code], pad->ax_max[ev.code]);
