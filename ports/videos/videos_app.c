@@ -211,25 +211,31 @@ static void send_mpv(const char *cmd) {
 }
 
 static void mpv_seek(int sec) {
-    char buf[128];
-    snprintf(buf, sizeof(buf), "seek %d\nshow-text \"%+ds  ${time-pos} / ${duration}\" 1200\n", sec, sec);
+    char buf[256];
+    snprintf(buf, sizeof(buf),
+        "{\"command\":[\"no-osd\",\"seek\",%d]}\n"
+        "{\"command\":[\"expand-properties\",\"show-text\",\"%+ds  ${time-pos} / ${duration}\",1200]}\n",
+        sec, sec);
     send_mpv(buf);
 }
 
 static void mpv_vol(int delta) {
-    char buf[128];
-    snprintf(buf, sizeof(buf), "add volume %d\nshow-text \"Vol ${volume}%%\" 1000\n", delta);
+    char buf[256];
+    snprintf(buf, sizeof(buf),
+        "{\"command\":[\"no-osd\",\"add\",\"volume\",%d]}\n"
+        "{\"command\":[\"expand-properties\",\"show-text\",\"Vol ${volume}%%\",1000]}\n",
+        delta);
     send_mpv(buf);
 }
 
 static void play_playlist(Pad *pad, const char *m3u_path, int start_idx, int loop_inf) {
     const char *app = getenv("MPV_APP"); if (!app) app = "/storage/plumos-rk3566/frontend/apps/mpv";
     const char *rot = getenv("MPV_ROTATE"); if (!rot) rot = "90";
-    char ld_path[256], bin_path[256], lib_path[256], start_arg[32], rot_arg[32], pl_arg[128];
+    const char *vf_arg = strcmp(rot, "270") == 0 ? "--vf=sub,transpose=cclock" : "--vf=sub,transpose=clock";
+    char ld_path[256], bin_path[256], lib_path[256], start_arg[32], pl_arg[128];
     snprintf(ld_path, sizeof(ld_path), "%s/lib/ld-linux-aarch64.so.1", app);
     snprintf(lib_path, sizeof(lib_path), "%s/lib", app);
     snprintf(bin_path, sizeof(bin_path), "%s/bin/mpv", app);
-    snprintf(rot_arg, sizeof(rot_arg), "--video-rotate=%s", rot);
     snprintf(pl_arg, sizeof(pl_arg), "--playlist=%s", m3u_path);
     unlink("/tmp/mpv.sock"); drain_pad(pad);
 
@@ -239,7 +245,7 @@ static void play_playlist(Pad *pad, const char *m3u_path, int start_idx, int loo
         if (lfd >= 0) { dup2(lfd, 1); dup2(lfd, 2); close(lfd); }
         const char *argv[34]; int ac = 0;
         argv[ac++] = ld_path; argv[ac++] = "--library-path"; argv[ac++] = lib_path; argv[ac++] = bin_path;
-        argv[ac++] = "--vo=drm"; argv[ac++] = "--drm-connector=DSI-1"; argv[ac++] = rot_arg;
+        argv[ac++] = "--vo=drm"; argv[ac++] = "--drm-connector=DSI-1"; argv[ac++] = vf_arg;
         argv[ac++] = "--ao=alsa"; argv[ac++] = "--audio-device=alsa/plumos_output";
         argv[ac++] = "--volume-max=300";
         argv[ac++] = "--sid=auto"; argv[ac++] = "--sub-visibility=no";
@@ -263,16 +269,16 @@ static void play_playlist(Pad *pad, const char *m3u_path, int start_idx, int loo
                     if (ev.value == 0 || ev.value == 1) update_dpad_key(pad, ev.code, ev.value);
                     if (ev.value == 1) {
                         if (ev.code == BTN_A || ev.code == BTN_START) {
-                            if (pad->f_down && ev.code == BTN_START) send_mpv("quit\n");
-                            else { send_mpv("cycle pause\n"); send_mpv("show-text \"${?pause==yes:Paused}${?pause==no:Playing}  ${time-pos} / ${duration}\" 1500\n"); }
-                        } else if (ev.code == BTN_B || ev.code == BTN_SELECT) send_mpv("quit\n");
-                        else if (ev.code == BTN_X || ev.code == BTN_R1) send_mpv("playlist-next\n");
-                        else if (ev.code == BTN_L1) send_mpv("playlist-prev\n");
+                            if (pad->f_down && ev.code == BTN_START) send_mpv("{\"command\":[\"quit\"]}\n");
+                            else send_mpv("{\"command\":[\"no-osd\",\"cycle\",\"pause\"]}\n{\"command\":[\"expand-properties\",\"show-text\",\"${?pause==yes:Paused}${?pause==no:Playing}  ${time-pos} / ${duration}\",1500]}\n");
+                        } else if (ev.code == BTN_B || ev.code == BTN_SELECT) send_mpv("{\"command\":[\"quit\"]}\n");
+                        else if (ev.code == BTN_X || ev.code == BTN_R1) send_mpv("{\"command\":[\"playlist-next\"]}\n");
+                        else if (ev.code == BTN_L1) send_mpv("{\"command\":[\"playlist-prev\"]}\n");
                         else if (ev.code == BTN_L2) mpv_seek(-60);
                         else if (ev.code == BTN_R2) mpv_seek(60);
-                        else if (ev.code == BTN_Y) send_mpv("show-text \"${filename}\\n${time-pos} / ${duration}\" 2500\n");
-                        else if (ev.code == BTN_Z) { send_mpv("cycle sub-visibility\n"); send_mpv("show-text \"Subs: ${?sub-visibility==yes:ON}${?sub-visibility==no:OFF} (track ${sid})\" 1200\n"); }
-                        else if (ev.code == BTN_C) send_mpv("show-text \"${filename}\\nSubs: ${?sub-visibility==yes:ON}${?sub-visibility==no:OFF} (${sid})  Vol: ${volume}%\" 1500\n");
+                        else if (ev.code == BTN_Y) send_mpv("{\"command\":[\"expand-properties\",\"show-text\",\"${filename}\\n${time-pos} / ${duration}\",2500]}\n");
+                        else if (ev.code == BTN_Z) send_mpv("{\"command\":[\"no-osd\",\"cycle\",\"sub-visibility\"]}\n{\"command\":[\"expand-properties\",\"show-text\",\"Subs: ${?sub-visibility==yes:ON}${?sub-visibility==no:OFF} (track ${sid})\",1200]}\n");
+                        else if (ev.code == BTN_C) send_mpv("{\"command\":[\"expand-properties\",\"show-text\",\"${filename}\\nSubs: ${?sub-visibility==yes:ON}${?sub-visibility==no:OFF} (${sid})  Vol: ${volume}%\",1500]}\n");
                     }
                 } else if (ev.type == EV_ABS && (ev.code == 0 || ev.code == 1)) {
                     int d = axis_dir(ev.value, pad->ax_min[ev.code], pad->ax_max[ev.code]);
