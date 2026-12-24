@@ -124,6 +124,22 @@ static void collect_videos_rec(const char *dir, char ***list, size_t *cnt, size_
     closedir(d);
 }
 
+static void shuffle_strings(char **arr, size_t n) {
+    if (n < 2) return;
+    uint32_t seed = (uint32_t)time(NULL) ^ (uint32_t)getpid();
+    int ufd = open("/dev/urandom", O_RDONLY);
+    if (ufd >= 0) {
+        uint32_t r = 0;
+        if (read(ufd, &r, sizeof(r)) == (ssize_t)sizeof(r)) seed ^= r;
+        close(ufd);
+    }
+    srand(seed);
+    for (size_t i = n - 1; i > 0; i--) {
+        size_t j = (size_t)rand() % (i + 1);
+        char *tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+    }
+}
+
 typedef struct {
     int fd;
     int32_t ax_min[2], ax_max[2];
@@ -206,14 +222,13 @@ static void mpv_vol(int delta) {
     send_mpv(buf);
 }
 
-static void play_playlist(Pad *pad, const char *m3u_path, int start_idx, int shuffle, int loop_inf) {
+static void play_playlist(Pad *pad, const char *m3u_path, int start_idx, int loop_inf) {
     const char *app = getenv("MPV_APP"); if (!app) app = "/storage/plumos-rk3566/frontend/apps/mpv";
     const char *rot = getenv("MPV_ROTATE"); if (!rot) rot = "90";
     char ld_path[256], bin_path[256], lib_path[256], start_arg[32], rot_arg[32], pl_arg[128];
     snprintf(ld_path, sizeof(ld_path), "%s/lib/ld-linux-aarch64.so.1", app);
     snprintf(lib_path, sizeof(lib_path), "%s/lib", app);
     snprintf(bin_path, sizeof(bin_path), "%s/bin/mpv", app);
-    snprintf(start_arg, sizeof(start_arg), "--playlist-start=%d", start_idx);
     snprintf(rot_arg, sizeof(rot_arg), "--video-rotate=%s", rot);
     snprintf(pl_arg, sizeof(pl_arg), "--playlist=%s", m3u_path);
     unlink("/tmp/mpv.sock"); drain_pad(pad);
@@ -230,8 +245,8 @@ static void play_playlist(Pad *pad, const char *m3u_path, int start_idx, int shu
         argv[ac++] = "--sid=auto"; argv[ac++] = "--sub-visibility=no";
         argv[ac++] = "--osd-level=1"; argv[ac++] = "--osd-font-size=34"; argv[ac++] = "--osd-duration=2000";
         argv[ac++] = "--input-terminal=no"; argv[ac++] = "--terminal=no";
-        argv[ac++] = "--input-ipc-server=/tmp/mpv.sock"; argv[ac++] = start_arg;
-        if (shuffle) argv[ac++] = "--shuffle";
+        argv[ac++] = "--input-ipc-server=/tmp/mpv.sock";
+        if (start_idx > 0) { snprintf(start_arg, sizeof(start_arg), "--playlist-start=%d", start_idx); argv[ac++] = start_arg; }
         if (loop_inf) argv[ac++] = "--loop-playlist=inf";
         argv[ac++] = pl_arg; argv[ac++] = NULL;
         execv(ld_path, (char *const *)argv); _exit(127);
@@ -299,10 +314,11 @@ static int run_random(Pad *pad, const char *dir) {
     char **vids = NULL; size_t cnt = 0, cap = 0;
     collect_videos_rec(dir, &vids, &cnt, &cap);
     if (cnt == 0) return 0;
+    shuffle_strings(vids, cnt);
     FILE *fp = fopen("/tmp/videos_playlist.m3u", "w");
     for (size_t i = 0; i < cnt; i++) { fprintf(fp, "%s\n", vids[i]); free(vids[i]); }
     fclose(fp); free(vids);
-    play_playlist(pad, "/tmp/videos_playlist.m3u", 0, 1, 1);
+    play_playlist(pad, "/tmp/videos_playlist.m3u", 0, 1);
     return 0;
 }
 
@@ -420,7 +436,7 @@ int main(int argc, char **argv) {
             else {
                 FILE *fp = fopen("/tmp/videos_playlist.m3u", "w"); int start_i = 0, v_i = 0;
                 for (size_t i = 0; i < nents; i++) if (!ents[i].is_dir) { if ((int)i == cursor) start_i = v_i; fprintf(fp, "%s/%s\n", cur_dir, ents[i].name); v_i++; }
-                fclose(fp); play_playlist(&pad, "/tmp/videos_playlist.m3u", start_i, 0, 0);
+                fclose(fp); play_playlist(&pad, "/tmp/videos_playlist.m3u", start_i, 0);
             }
         }
         for (size_t i = 0; i < nents; i++) free(ents[i].name);
