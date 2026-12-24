@@ -211,20 +211,14 @@ static void send_mpv(const char *cmd) {
 }
 
 static void mpv_seek(int sec) {
-    char buf[256];
-    snprintf(buf, sizeof(buf),
-        "{\"command\":[\"no-osd\",\"seek\",%d]}\n"
-        "{\"command\":[\"expand-properties\",\"show-text\",\"%+ds  ${time-pos} / ${duration}\",1200]}\n",
-        sec, sec);
+    char buf[128];
+    snprintf(buf, sizeof(buf), "{\"command\":[\"osd-msg-bar\",\"seek\",%d]}\n", sec);
     send_mpv(buf);
 }
 
 static void mpv_vol(int delta) {
-    char buf[256];
-    snprintf(buf, sizeof(buf),
-        "{\"command\":[\"no-osd\",\"add\",\"volume\",%d]}\n"
-        "{\"command\":[\"expand-properties\",\"show-text\",\"Vol ${volume}%%\",1000]}\n",
-        delta);
+    char buf[128];
+    snprintf(buf, sizeof(buf), "{\"command\":[\"osd-msg-bar\",\"add\",\"volume\",%d]}\n", delta);
     send_mpv(buf);
 }
 
@@ -270,14 +264,14 @@ static void play_playlist(Pad *pad, const char *m3u_path, int start_idx, int loo
                     if (ev.value == 1) {
                         if (ev.code == BTN_A || ev.code == BTN_START) {
                             if (pad->f_down && ev.code == BTN_START) send_mpv("{\"command\":[\"quit\"]}\n");
-                            else send_mpv("{\"command\":[\"no-osd\",\"cycle\",\"pause\"]}\n{\"command\":[\"expand-properties\",\"show-text\",\"${?pause==yes:Paused}${?pause==no:Playing}  ${time-pos} / ${duration}\",1500]}\n");
+                            else send_mpv("{\"command\":[\"osd-msg-bar\",\"cycle\",\"pause\"]}\n");
                         } else if (ev.code == BTN_B || ev.code == BTN_SELECT) send_mpv("{\"command\":[\"quit\"]}\n");
-                        else if (ev.code == BTN_X || ev.code == BTN_R1) send_mpv("{\"command\":[\"playlist-next\"]}\n");
-                        else if (ev.code == BTN_L1) send_mpv("{\"command\":[\"playlist-prev\"]}\n");
+                        else if (ev.code == BTN_X || ev.code == BTN_R1) send_mpv("{\"command\":[\"osd-msg-bar\",\"playlist-next\"]}\n");
+                        else if (ev.code == BTN_L1) send_mpv("{\"command\":[\"osd-msg-bar\",\"playlist-prev\"]}\n");
                         else if (ev.code == BTN_L2) mpv_seek(-60);
                         else if (ev.code == BTN_R2) mpv_seek(60);
                         else if (ev.code == BTN_Y) send_mpv("{\"command\":[\"expand-properties\",\"show-text\",\"${filename}\\n${time-pos} / ${duration}\",2500]}\n");
-                        else if (ev.code == BTN_Z) send_mpv("{\"command\":[\"no-osd\",\"cycle\",\"sub-visibility\"]}\n{\"command\":[\"expand-properties\",\"show-text\",\"Subs: ${?sub-visibility==yes:ON}${?sub-visibility==no:OFF} (track ${sid})\",1200]}\n");
+                        else if (ev.code == BTN_Z) send_mpv("{\"command\":[\"osd-auto\",\"cycle\",\"sub-visibility\"]}\n");
                         else if (ev.code == BTN_C) send_mpv("{\"command\":[\"expand-properties\",\"show-text\",\"${filename}\\nSubs: ${?sub-visibility==yes:ON}${?sub-visibility==no:OFF} (${sid})  Vol: ${volume}%\",1500]}\n");
                     }
                 } else if (ev.type == EV_ABS && (ev.code == 0 || ev.code == 1)) {
