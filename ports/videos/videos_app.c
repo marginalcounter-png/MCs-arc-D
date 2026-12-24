@@ -34,6 +34,10 @@ struct in_absinfo { int32_t value, minimum, maximum, fuzz, flat, resolution; };
 #define BTN_F 316
 #define BTN_Z 317
 #define BTN_C 318
+#define BTN_DPAD_UP 544
+#define BTN_DPAD_DOWN 545
+#define BTN_DPAD_LEFT 546
+#define BTN_DPAD_RIGHT 547
 #define REQ_EVIOCGABS(a) (0x80184540U + (unsigned)(a))
 
 typedef struct { uint8_t r, g, b, a; } SDL_Color;
@@ -121,9 +125,13 @@ static void collect_videos_rec(const char *dir, char ***list, size_t *cnt, size_
 }
 
 typedef struct {
-    int fd; int32_t ax_min[2], ax_max[2];
-    int cur_dx, cur_dy, held_dx, held_dy, f_down;
-    uint64_t next_rep_ms;
+    int fd;
+    int32_t ax_min[2], ax_max[2];
+    int up_h, down_h, left_h, right_h;
+    int abs_dx, abs_dy;
+    int held_dx, held_dy;
+    int f_down;
+    uint64_t next_rep_x_ms, next_rep_y_ms;
 } Pad;
 
 static void open_pad(Pad *pad) {
@@ -150,6 +158,8 @@ static void open_pad(Pad *pad) {
 }
 
 static void drain_pad(Pad *pad) {
+    pad->up_h = pad->down_h = pad->left_h = pad->right_h = 0;
+    pad->abs_dx = pad->abs_dy = pad->held_dx = pad->held_dy = pad->f_down = 0;
     if (pad->fd < 0) return;
     struct in_event ev;
     while (read(pad->fd, &ev, sizeof(ev)) == (ssize_t)sizeof(ev)) {}
@@ -163,6 +173,17 @@ static int axis_dir(int32_t v, int32_t mn, int32_t mx) {
     return 0;
 }
 
+static void update_dpad_key(Pad *pad, uint16_t code, int32_t value) {
+    int v = value ? 1 : 0;
+    if (code == BTN_DPAD_UP) pad->up_h = v;
+    else if (code == BTN_DPAD_DOWN) pad->down_h = v;
+    else if (code == BTN_DPAD_LEFT) pad->left_h = v;
+    else if (code == BTN_DPAD_RIGHT) pad->right_h = v;
+}
+
+static int pad_dx(const Pad *p) { return (p->right_h - p->left_h) ? (p->right_h - p->left_h) : p->abs_dx; }
+static int pad_dy(const Pad *p) { return (p->down_h - p->up_h) ? (p->down_h - p->up_h) : p->abs_dy; }
+
 static void send_mpv(const char *cmd) {
     int fd = socket(AF_UNIX, SOCK_STREAM, 0); if (fd < 0) return;
     struct sockaddr_un addr = {0}; addr.sun_family = AF_UNIX;
@@ -171,6 +192,18 @@ static void send_mpv(const char *cmd) {
         ssize_t w = write(fd, cmd, strlen(cmd)); (void)w;
     }
     close(fd);
+}
+
+static void mpv_seek(int sec) {
+    char buf[128];
+    snprintf(buf, sizeof(buf), "seek %d\nshow-text \"%+ds  ${time-pos} / ${duration}\" 1200\n", sec, sec);
+    send_mpv(buf);
+}
+
+static void mpv_vol(int delta) {
+    char buf[128];
+    snprintf(buf, sizeof(buf), "add volume %d\nshow-text \"Vol ${volume}%%\" 1000\n", delta);
+    send_mpv(buf);
 }
 
 static void play_playlist(Pad *pad, const char *m3u_path, int start_idx, int shuffle, int loop_inf) {
@@ -189,10 +222,11 @@ static void play_playlist(Pad *pad, const char *m3u_path, int start_idx, int shu
     if (pid == 0) {
         int lfd = open("/storage/user/Roms/PORTS/videos/mpv.log", O_WRONLY | O_CREAT | O_TRUNC, 0644);
         if (lfd >= 0) { dup2(lfd, 1); dup2(lfd, 2); close(lfd); }
-        const char *argv[32]; int ac = 0;
+        const char *argv[34]; int ac = 0;
         argv[ac++] = ld_path; argv[ac++] = "--library-path"; argv[ac++] = lib_path; argv[ac++] = bin_path;
         argv[ac++] = "--vo=drm"; argv[ac++] = "--drm-connector=DSI-1"; argv[ac++] = rot_arg;
         argv[ac++] = "--ao=alsa"; argv[ac++] = "--audio-device=alsa/plumos_output";
+        argv[ac++] = "--volume-max=300";
         argv[ac++] = "--sid=auto"; argv[ac++] = "--sub-visibility=no";
         argv[ac++] = "--osd-level=1"; argv[ac++] = "--osd-font-size=34"; argv[ac++] = "--osd-duration=2000";
         argv[ac++] = "--input-terminal=no"; argv[ac++] = "--terminal=no";
@@ -205,11 +239,13 @@ static void play_playlist(Pad *pad, const char *m3u_path, int start_idx, int shu
 
     while (1) {
         int st = 0; if (waitpid(pid, &st, WNOHANG) == pid) break;
+        uint64_t t = now_ms();
         if (pad->fd >= 0) {
             struct in_event ev;
             while (read(pad->fd, &ev, sizeof(ev)) == (ssize_t)sizeof(ev)) {
                 if (ev.type == EV_KEY) {
                     if (ev.code == BTN_F) pad->f_down = ev.value ? 1 : 0;
+                    if (ev.value == 0 || ev.value == 1) update_dpad_key(pad, ev.code, ev.value);
                     if (ev.value == 1) {
                         if (ev.code == BTN_A || ev.code == BTN_START) {
                             if (pad->f_down && ev.code == BTN_START) send_mpv("quit\n");
@@ -217,25 +253,31 @@ static void play_playlist(Pad *pad, const char *m3u_path, int start_idx, int shu
                         } else if (ev.code == BTN_B || ev.code == BTN_SELECT) send_mpv("quit\n");
                         else if (ev.code == BTN_X || ev.code == BTN_R1) send_mpv("playlist-next\n");
                         else if (ev.code == BTN_L1) send_mpv("playlist-prev\n");
-                        else if (ev.code == BTN_L2) { send_mpv("seek -60\n"); send_mpv("show-text \"-60s  ${time-pos} / ${duration}\" 1200\n"); }
-                        else if (ev.code == BTN_R2) { send_mpv("seek 60\n"); send_mpv("show-text \"+60s  ${time-pos} / ${duration}\" 1200\n"); }
+                        else if (ev.code == BTN_L2) mpv_seek(-60);
+                        else if (ev.code == BTN_R2) mpv_seek(60);
                         else if (ev.code == BTN_Y) send_mpv("show-text \"${filename}\\n${time-pos} / ${duration}\" 2500\n");
                         else if (ev.code == BTN_Z) { send_mpv("cycle sub-visibility\n"); send_mpv("show-text \"Subs: ${?sub-visibility==yes:ON}${?sub-visibility==no:OFF} (track ${sid})\" 1200\n"); }
                         else if (ev.code == BTN_C) send_mpv("show-text \"${filename}\\nSubs: ${?sub-visibility==yes:ON}${?sub-visibility==no:OFF} (${sid})  Vol: ${volume}%\" 1500\n");
                     }
                 } else if (ev.type == EV_ABS && (ev.code == 0 || ev.code == 1)) {
                     int d = axis_dir(ev.value, pad->ax_min[ev.code], pad->ax_max[ev.code]);
-                    if (ev.code == 0 && d != pad->cur_dx) {
-                        pad->cur_dx = d;
-                        if (d < 0) { send_mpv("seek -10\n"); send_mpv("show-text \"-10s  ${time-pos} / ${duration}\" 1200\n"); }
-                        else if (d > 0) { send_mpv("seek 10\n"); send_mpv("show-text \"+10s  ${time-pos} / ${duration}\" 1200\n"); }
-                    } else if (ev.code == 1 && d != pad->cur_dy) {
-                        pad->cur_dy = d;
-                        if (d < 0) { send_mpv("add volume 5\n"); send_mpv("show-text \"Vol ${volume}%\" 1000\n"); }
-                        else if (d > 0) { send_mpv("add volume -5\n"); send_mpv("show-text \"Vol ${volume}%\" 1000\n"); }
-                    }
+                    if (ev.code == 0) pad->abs_dx = d;
+                    else pad->abs_dy = d;
                 }
             }
+        }
+        int dx = pad_dx(pad), dy = pad_dy(pad);
+        if (dx != pad->held_dx) {
+            pad->held_dx = dx;
+            if (dx != 0) { mpv_seek(dx * 10); pad->next_rep_x_ms = t + 280; }
+        } else if (dx != 0 && t >= pad->next_rep_x_ms) {
+            mpv_seek(dx * 10); pad->next_rep_x_ms = t + 110;
+        }
+        if (dy != pad->held_dy) {
+            pad->held_dy = dy;
+            if (dy != 0) { mpv_vol(-dy * 10); pad->next_rep_y_ms = t + 280; }
+        } else if (dy != 0 && t >= pad->next_rep_y_ms) {
+            mpv_vol(-dy * 10); pad->next_rep_y_ms = t + 90;
         }
         usleep(20000);
     }
@@ -311,24 +353,27 @@ int main(int argc, char **argv) {
             if (pad.fd >= 0) {
                 struct in_event ev;
                 while (read(pad.fd, &ev, sizeof(ev)) == (ssize_t)sizeof(ev)) {
-                    if (ev.type == EV_KEY && ev.value == 1) {
-                        if (ev.code == BTN_A) action = 1;
-                        else if (ev.code == BTN_B) action = 2;
-                        else if (ev.code == BTN_X) action = 3;
-                        else if (ev.code == BTN_START || ev.code == BTN_SELECT) action = 4;
-                        else if (ev.code == BTN_L1 && nents > 0) { cursor = (cursor > 10) ? cursor - 10 : 0; dirty = 1; }
-                        else if (ev.code == BTN_R1 && nents > 0) { cursor = (cursor + 10 < (int)nents) ? cursor + 10 : (int)nents - 1; dirty = 1; }
-                    } else if (ev.type == EV_ABS && ev.code == 1) {
-                        int dy = axis_dir(ev.value, pad.ax_min[1], pad.ax_max[1]);
-                        if (dy != pad.held_dy) {
-                            pad.held_dy = dy;
-                            if (dy != 0 && nents > 0) { cursor = (cursor + dy + (int)nents) % (int)nents; dirty = 1; pad.next_rep_ms = t + 260; }
+                    if (ev.type == EV_KEY) {
+                        if (ev.value == 0 || ev.value == 1) update_dpad_key(&pad, ev.code, ev.value);
+                        if (ev.value == 1) {
+                            if (ev.code == BTN_A) action = 1;
+                            else if (ev.code == BTN_B) action = 2;
+                            else if (ev.code == BTN_X) action = 3;
+                            else if (ev.code == BTN_START || ev.code == BTN_SELECT) action = 4;
+                            else if ((ev.code == BTN_L1 || ev.code == BTN_DPAD_LEFT) && nents > 0) { cursor = (cursor > 10) ? cursor - 10 : 0; dirty = 1; }
+                            else if ((ev.code == BTN_R1 || ev.code == BTN_DPAD_RIGHT) && nents > 0) { cursor = (cursor + 10 < (int)nents) ? cursor + 10 : (int)nents - 1; dirty = 1; }
                         }
+                    } else if (ev.type == EV_ABS && ev.code == 1) {
+                        pad.abs_dy = axis_dir(ev.value, pad.ax_min[1], pad.ax_max[1]);
                     }
                 }
             }
-            if (pad.held_dy != 0 && nents > 0 && t >= pad.next_rep_ms) {
-                cursor = (cursor + pad.held_dy + (int)nents) % (int)nents; dirty = 1; pad.next_rep_ms = t + 75;
+            int dy = pad_dy(&pad);
+            if (dy != pad.held_dy) {
+                pad.held_dy = dy;
+                if (dy != 0 && nents > 0) { cursor = (cursor + dy + (int)nents) % (int)nents; dirty = 1; pad.next_rep_y_ms = t + 260; }
+            } else if (dy != 0 && nents > 0 && t >= pad.next_rep_y_ms) {
+                cursor = (cursor + dy + (int)nents) % (int)nents; dirty = 1; pad.next_rep_y_ms = t + 75;
             }
             if (dirty) {
                 dirty = 0; const int rows = 13;
@@ -355,7 +400,7 @@ int main(int argc, char **argv) {
                     }
                 }
                 SDL_Rect ftr = {8, 438, 624, 34}; p_SDL_SetRenderDrawColor(ren, 31, 43, 46, 255); p_SDL_RenderFillRect(ren, &ftr);
-                if (f_sm) draw_text(ren, f_sm, "A: Open/Play   B: Back   X: Shuffle   Z: Subs   START: Exit", 16, 446, 610, (SDL_Color){133, 166, 166, 255});
+                if (f_sm) draw_text(ren, f_sm, "A: Open/Play   B: Back   X: Shuffle   L1/R1: Page   START: Exit", 16, 446, 610, (SDL_Color){133, 166, 166, 255});
                 p_SDL_RenderPresent(ren);
             }
             usleep(16000);
