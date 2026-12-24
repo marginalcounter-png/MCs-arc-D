@@ -242,7 +242,7 @@ static void play_playlist(Pad *pad, const char *m3u_path, int start_idx, int loo
         argv[ac++] = "--vo=drm"; argv[ac++] = "--drm-connector=DSI-1"; argv[ac++] = vf_arg;
         argv[ac++] = "--ao=alsa"; argv[ac++] = "--audio-device=alsa/plumos_output";
         argv[ac++] = "--volume-max=300";
-        argv[ac++] = "--sid=auto"; argv[ac++] = "--sub-visibility=no";
+        argv[ac++] = "--sid=1"; argv[ac++] = "--sub-visibility=no";
         argv[ac++] = "--osd-level=1"; argv[ac++] = "--osd-font-size=34"; argv[ac++] = "--osd-duration=2000";
         argv[ac++] = "--input-terminal=no"; argv[ac++] = "--terminal=no";
         argv[ac++] = "--input-ipc-server=/tmp/mpv.sock";
