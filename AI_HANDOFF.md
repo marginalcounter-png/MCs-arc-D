@@ -50,9 +50,8 @@ Read this file first before suggesting commands. Host PC is **CachyOS** (`x86_64
   - `cb` / `co` in `/usr/local/bin/` (`xclip`): `cb` executes clipboard via `bash /tmp/cb.in 2>&1 | tee /tmp/cb.out`; `co` strips overwritten `\r` ticks, prints `lines (bytes)`, and warns if `>20KB`.
 - **`/home/mc/mcs-arc-d` (`~/mcs-arc-d`):** Local clone of this repo (`origin` -> `marginalcounter-png/MCs-arc-D`, `gh` authenticated).
 - **`/home/mc/plumos/backups/` (`~/plumos/backups/`, `29G` verified Dec 24, 2026):** `plumos-backup-20261224-135654.tar.gz` (`4.2G`, `60,109` entries, `326` BIOS extracted, `60` saves) + `plumos-user-roms-media-20261224-140835.tar` (`25G`, `20,477` entries, all 23 other consoles + `Images`/`Videos`/`.config`, `bk2.err` `0` bytes).
-- **`/home/mc/ROMs-1G1R`:** Restored 1G1R `.zip` ROM collection (all 24 folders including `Capcom - CP System III`, `PS1`, `Sega - Saturn`).
-- **CLI Tools Installed:** `adb` (`android-tools 37.0.1`), `chdman` (`mame-tools 0.289`), `aarch64-linux-gnu-gcc 16.2.0` (`glibc 2.44` — MUST check/wrap `GLIBC <= 2.36`!), `aarch64-linux-gnu-binutils 2.47`, `cmake 4.5.2`, `innoextract 1.9`, `gh 2.108.0`, `paru 2.2.1`, `base-devel`, `wine 11.23` (`ntsync-autoload`), `pv 1.12.7`, `wl-clipboard`, `python3`, `git`.
-- **External Backup (`backup0`):** 28.9 GB NTFS USB holding untouched `ROMs-1G1R`, `plumos/`, `Ricochet PC Collection.7z`, `mint-bashrc.txt`.
+- **CLI Tools Installed (fresh XFCE install):** `adb` (`android-tools 37.0.1`), `gh` (`github-cli 2.108.0`), `xclip`, `git`, `python3`, `zip`, `unzip`, `smartmontools` (install `aarch64-linux-gnu-gcc` / `chdman` / etc. on demand if porting later; remember CachyOS ships `glibc 2.44` > plumOS `GLIBC 2.36`).
+- **External Backup (`backup0`):** No longer available (`Ricochet`, `Vectrex`, and `Jaguar` lost; `Saturn` and all 23 ARC-D consoles are safe inside `~/plumos/backups/`).
 - **Private PC Config Repo (`MCs-cachyos`):** Cloned at `~/MCs-cachyos` (`marginalcounter-png/MCs-cachyos`). Holds active XFCE Japanese-immersion state, updated TODO list, and legacy Dec 23 `niri` configs.
 
 ## PlayStation Setup (`PS`)
