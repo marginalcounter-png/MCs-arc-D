@@ -1,6 +1,6 @@
 # AI Handoff — MC's RG ARC-D
 
-Read this file first before suggesting commands. Host PC is **CachyOS** (`x86_64`, `niri` Wayland + `fish` + Alacritty, Btrfs + Limine/Snapper, 465 GB HDD, `aarch64-linux-gnu-gcc 16.2.0` / `glibc 2.44`).
+Read this file first before suggesting commands. Host PC is **CachyOS** (`x86_64`, **XFCE / X11** + `fish` + `xfce4-terminal`, Japanese-immersion-first, Btrfs + Limine/Snapper, 465 GB HDD).
 
 ## Pending TODO — Remove Once Completed
 - **Missing boxart/screenshots (~327 on ARC-D, mostly WS/WSC WonderWitch `(Unl)` homebrew like `Artisan`, `3D Othello`, plus small NES/GBC/GBA/PCE/MSX gaps):** Neither `libretro-thumbnails` nor ScreenScraper had them. Next step: grab covers/screenshots from alternate sources (LaunchBox DB, MobyGames, GameFAQs, web search, or running the ROMs for captures), push originals to `/storage/user/Images/<system_id>/` (and Pegasus `media/`), **then delete this TODO section and `git push`.**
@@ -46,15 +46,14 @@ Read this file first before suggesting commands. Host PC is **CachyOS** (`x86_64
 - Already present on handheld: `saturn_bios.bin`, `dc/dc_boot.bin`, `dc/dc_flash.bin`, `scph5500.bin`, `scph5501.bin`, `scph5502.bin`, `bios_CD_E.bin`, `bios_CD_J.bin`, `bios_CD_U.bin`, `syscard3.pce`, `gba_bios.bin`, `gb_bios.bin`, `gbc_bios.bin`, `sgb_bios.bin`, `lynxboot.img`, `bios.gg`, `7800 BIOS (U).rom`, `tos.img`, `Machines/`, `Databases/`.
 
 ## CachyOS Host PC Layout (`/home/mc`)
-- **Desktop & Shell:** `niri` (Wayland, split config in `~/.config/niri/cfg/`), `fish` default shell, Alacritty (`Ctrl+Shift+C/V`).
-  - `cb` / `co` in `~/.config/fish/functions/` (`wl-clipboard`): `cb` executes clipboard via `bash /tmp/cb.in 2>&1 | tee /tmp/cb.out`; `co` strips overwritten `\r` ticks, prints `lines (bytes)`, and warns if `>20KB`.
-  - Custom `niri` binds: `Scroll_Lock` swaps left/right mouse buttons (`~/.local/bin/toggle-mouse-hand`), `Print` = full screen, `Shift+Print` = region, `Ctrl+Print` = active window (plus `Ctrl+Shift+1/2/3`).
+- **Desktop & Shell:** **XFCE 4.20 (X11)**, `fish` default shell, `xfce4-terminal` (`Ctrl+Shift+C/V`), Niri-style `Super` shortcuts, Zelda DX Toki-Pona + KanjiDamage OS (`~/.local/share/kanji-os/`).
+  - `cb` / `co` in `/usr/local/bin/` (`xclip`): `cb` executes clipboard via `bash /tmp/cb.in 2>&1 | tee /tmp/cb.out`; `co` strips overwritten `\r` ticks, prints `lines (bytes)`, and warns if `>20KB`.
 - **`/home/mc/mcs-arc-d` (`~/mcs-arc-d`):** Local clone of this repo (`origin` -> `marginalcounter-png/MCs-arc-D`, `gh` authenticated).
-- **`/home/mc/plumos` (`~/plumos`):** Restored port archives (`carmageddon-port.tar`, `carmasplat-port.tar`, `msx-bios.tar`, `necrodancer.tar`; `backups/` awaits next `backup-system.sh` run over `DC`).
+- **`/home/mc/plumos/backups/` (`~/plumos/backups/`, `29G` verified Dec 24, 2026):** `plumos-backup-20261224-135654.tar.gz` (`4.2G`, `60,109` entries, `326` BIOS extracted, `60` saves) + `plumos-user-roms-media-20261224-140835.tar` (`25G`, `20,477` entries, all 23 other consoles + `Images`/`Videos`/`.config`, `bk2.err` `0` bytes).
 - **`/home/mc/ROMs-1G1R`:** Restored 1G1R `.zip` ROM collection (all 24 folders including `Capcom - CP System III`, `PS1`, `Sega - Saturn`).
 - **CLI Tools Installed:** `adb` (`android-tools 37.0.1`), `chdman` (`mame-tools 0.289`), `aarch64-linux-gnu-gcc 16.2.0` (`glibc 2.44` — MUST check/wrap `GLIBC <= 2.36`!), `aarch64-linux-gnu-binutils 2.47`, `cmake 4.5.2`, `innoextract 1.9`, `gh 2.108.0`, `paru 2.2.1`, `base-devel`, `wine 11.23` (`ntsync-autoload`), `pv 1.12.7`, `wl-clipboard`, `python3`, `git`.
 - **External Backup (`backup0`):** 28.9 GB NTFS USB holding untouched `ROMs-1G1R`, `plumos/`, `Ricochet PC Collection.7z`, `mint-bashrc.txt`.
-- **Private PC Config Repo (`MCs-cachyos`):** Full CachyOS desktop tweaks (`niri/cfg/`, `fish/functions/`, `toggle-mouse-hand`, `packages.txt`, `restore.sh`) live in private repo `marginalcounter-png/MCs-cachyos` (`~/MCs-cachyos`). **Ask the user to run `cachy` in Alacritty and paste here** to read his full PC configuration files.
+- **Private PC Config Repo (`MCs-cachyos`):** Cloned at `~/MCs-cachyos` (`marginalcounter-png/MCs-cachyos`). Holds active XFCE Japanese-immersion state, updated TODO list, and legacy Dec 23 `niri` configs.
 
 ## PlayStation Setup (`PS`)
 - **Folder & Format:** `/storage/user/Roms/PS/` (`PS` priority 10 in `systems.json`; `.chd` converted from Redump `.bin/.cue` via `scripts/push-ps1-chd.sh` using HDD-safe `ionice -c 3 nice -n 15 -np 2` and `--convert-only`/`--push-only`).
