@@ -1,10 +1,9 @@
 # AI Handoff — MC's RG ARC-D
 
-Read this file first before suggesting commands. Host PC is **CachyOS** (`x86_64`, **XFCE / X11** + `fish` + `xfce4-terminal`, Japanese-immersion-first, Btrfs + Limine/Snapper, 465 GB HDD).
+Read this file first before suggesting commands. Host PC is **CachyOS** (`x86_64`, **`niri 26.04` Wayland + Noctalia `5.8.0-1`** + `fish` + Alacritty, English UI + `fcitx5-mozc`, Btrfs + Limine/Snapper, 465 GB HDD).
 
 ## Pending TODO — Remove Once Completed
 - **Missing boxart/screenshots (~327 on ARC-D, mostly WS/WSC WonderWitch `(Unl)` homebrew like `Artisan`, `3D Othello`, plus small NES/GBC/GBA/PCE/MSX gaps):** Neither `libretro-thumbnails` nor ScreenScraper had them. Next step: grab covers/screenshots from alternate sources (LaunchBox DB, MobyGames, GameFAQs, web search, or running the ROMs for captures), push originals to `/storage/user/Images/<system_id>/` (and Pegasus `media/`), **then delete this TODO section and `git push`.**
-- **Grezzo 2 resolution test (`RG ARC-D`):** Test lowering `vid_scalefactor=0.75` (`480×360`) in `configs/gzdoom/grezzo2.ini` if new rooms or heavy fights still dip under 35 FPS.
 - **Touhou 6 (*Embodiment of Scarlet Devil* / 東方紅魔郷 v1.02h, `RG ARC-D`):** Supply original v1.02h `.DAT` assets (`東方紅魔郷.exe` SHA-256 `9f76483c46256804792399296619c1274363c31cd8f1775fafb55106fb852245`), WAV BGM, and `msgothic.ttc`. Check **PortMaster Discord** beta port first (verify `glibc <= 2.34` and adapt launcher for plumOS); otherwise cross-compile `GensokyoClub/th06` (`portable`) or `Anti-Anti-Anit/th06-arm64` (`aarch64`, `glibc <= 2.34`, `gl4es` or `-DUSE_GLES=ON`) into `/storage/user/Roms/PORTS/touhou6/` with `gptokeyb` Fake Keyboard (`B`=Z, `X`=X, `A`/`L1`/`R1`=LShift, `Y`=Ctrl, `START`=Esc). Avoid `box86`+Wine, `CNTianQi233/th06-sdl2` (32-bit only), and `cardanawandra/th06` (Mali broken).
 
 ## Hardware & OS State
@@ -48,13 +47,13 @@ Read this file first before suggesting commands. Host PC is **CachyOS** (`x86_64
 - Already present on handheld: `saturn_bios.bin`, `dc/dc_boot.bin`, `dc/dc_flash.bin`, `scph5500.bin`, `scph5501.bin`, `scph5502.bin`, `bios_CD_E.bin`, `bios_CD_J.bin`, `bios_CD_U.bin`, `syscard3.pce`, `gba_bios.bin`, `gb_bios.bin`, `gbc_bios.bin`, `sgb_bios.bin`, `lynxboot.img`, `bios.gg`, `7800 BIOS (U).rom`, `tos.img`, `Machines/`, `Databases/`.
 
 ## CachyOS Host PC Layout (`/home/mc`)
-- **Desktop & Shell:** **XFCE 4.20 (X11)**, `fish` default shell, `xfce4-terminal` (`Ctrl+Shift+C/V`), Niri-style `Super` shortcuts, Zelda DX Toki-Pona + KanjiDamage OS (`~/.local/share/kanji-os/`).
-  - `cb` / `co` in `/usr/local/bin/` (`xclip`): `cb` executes clipboard via `bash /tmp/cb.in 2>&1 | tee /tmp/cb.out`; `co` strips overwritten `\r` ticks, prints `lines (bytes)`, and warns if `>20KB`.
+- **Desktop & Shell:** **`niri 26.04` (Wayland) + Noctalia `5.8.0-1` + `ly@tty2` + Nautilus**, `fish` default shell, Alacritty (`Ctrl+Shift+C/V`), English UI (`LANG=en_US.UTF-8`), `fcitx5-mozc` (`Ctrl+Space`), `Scroll_Lock` mouse-hand toggle, `Super+W` bidirectional smart merge.
+  - `cb` / `co` in `/usr/local/bin/` (auto `wl-clipboard` on Wayland / `xclip` on X11): `cb` executes clipboard via `bash /tmp/cb.in 2>&1 | tee /tmp/cb.out`; `co` strips overwritten `\r` ticks, prints `lines (bytes)`, and warns if `>20KB`.
 - **`/home/mc/mcs-arc-d` (`~/mcs-arc-d`):** Local clone of this repo (`origin` -> `marginalcounter-png/MCs-arc-D`, `gh` authenticated).
 - **`/home/mc/plumos/backups/` (`~/plumos/backups/`, `29G` verified Dec 24, 2026):** `plumos-backup-20261224-135654.tar.gz` (`4.2G`, `60,109` entries, `326` BIOS extracted, `60` saves) + `plumos-user-roms-media-20261224-140835.tar` (`25G`, `20,477` entries, all 23 other consoles + `Images`/`Videos`/`.config`, `bk2.err` `0` bytes).
-- **CLI Tools Installed (fresh XFCE install):** `adb` (`android-tools 37.0.1`), `gh` (`github-cli 2.108.0`), `xclip`, `git`, `python3`, `zip`, `unzip`, `smartmontools` (install `aarch64-linux-gnu-gcc` / `chdman` / etc. on demand if porting later; remember CachyOS ships `glibc 2.44` > plumOS `GLIBC 2.36`).
+- **CLI Tools Installed:** `adb` (`android-tools 37.0.1`), `gh` (`github-cli 2.108.0`), `wl-clipboard`, `xclip`, `git`, `python3`, `zip`, `unzip`, `smartmontools` (install `aarch64-linux-gnu-gcc` / `chdman` on demand if porting later; remember CachyOS ships `glibc 2.44` > plumOS `GLIBC 2.36`).
 - **External Backup (`backup0`):** No longer available (`Ricochet`, `Vectrex`, and `Jaguar` lost; `Saturn` and all 23 ARC-D consoles are safe inside `~/plumos/backups/`).
-- **Private PC Config Repo (`MCs-cachyos`):** Cloned at `~/MCs-cachyos` (`marginalcounter-png/MCs-cachyos`). Holds active XFCE Japanese-immersion state, updated TODO list, and legacy Dec 23 `niri` configs.
+- **Private PC Config Repo (`MCs-cachyos`):** Cloned at `~/MCs-cachyos` (`marginalcounter-png/MCs-cachyos`). Holds active `niri`/Wayland state, updated TODO list, `AI_PROMPT.md`, and archived `kanji-os/` scripts.
 
 ## PlayStation Setup (`PS`)
 - **Folder & Format:** `/storage/user/Roms/PS/` (`PS` priority 10 in `systems.json`; `.chd` converted from Redump `.bin/.cue` via `scripts/push-ps1-chd.sh` using HDD-safe `ionice -c 3 nice -n 15 -np 2` and `--convert-only`/`--push-only`).
@@ -116,10 +115,7 @@ Read this file first before suggesting commands. Host PC is **CachyOS** (`x86_64
 - Disable redundant `gptokeyb` if the game supports SDL2 gamepads natively; `plumos-pm-exit-chord` (`F + START`) handles exit chord detection independently.
 
 ## Doom Engines Mod Library (Installed)
-- **Installed:** `HDoom Techdemo 11` (`mods/m12-hdoom_techdemo11.pk3`, 68 MB) -> `doomfiles/Mods/HDoom - Techdemo 11.doom` -> `configs/gzdoom/hdoom_techdemo11.ini` (`autoaim=0`, `cl_doautoaim=false`; L2/R2 freelook works because base INI already maps `Ins/PgUp`). IWAD `freedoom2.wad`.
-- **Installed (Dec 26, 2026):** `Grezzo 2 v2.5` (Christmas Update) in `mods/grezzo2/` (21 files incl. `freedoom2_g2.wad`, `skulltag_shim.pk3`, patched `skulltagcontentworking.pk3`, patched `grezzo2.pk3`, `grezzo2_movil.pk3`; `BOTS.pk3` excluded) -> `doomfiles/Mods/Grezzo 2.doom` -> `configs/gzdoom/grezzo2.ini` (`con_notifytime=0`, `screenblocks=11`, `vid_scalefactor=1`, `vid_vsync=false`, `gl_precache=true`, `cl_capfps=true`, `uiscale=1`, `snd_channels=64`, `snd_efx=false`, `snd_waterreverb=false`, `cl_maxdecals=64`, `r_maxparticles=64`, `r_line_distance_cull=3000`, `r_sprite_distance_cull=3000`, `r_mirror_recursions=1`, `r_portal_recursions=1`, `gl_coronas=false`, `gl_weaponlight=0`, `gl_menu_blur=0`, `grezzo2_calidad=1`, `grezzo_fx_pct=25`, `grezzo_fx_max=80`, `grezzo_fx_maxdano=60`, PS1 turning + `cl_run=true`, double-tap `Z`=smoke / `R2`=reload / `L2`=kick). Restore sources: `~/Downloads/grezzo-2-win.zip` (`1.2G`) + `~/Downloads/GREZZO 2 - MOBILE.apk` (`159M`).
-- `Doom Engines.sh` has one scoped `# grezzo2-perf` hook (`*grezzo2.ini*` only): locks CPU (`policy0`) + Mali-G52 (`fde60000.gpu`) to `performance`, appends `+cl_capfps 1` (`35 FPS` native lock), and restores `ondemand` / `simple_ondemand` on exit (verified in `log.txt`). `main.lua`, `arc-d.gptk`, `radio.txt` (`2`), and base `gzdoom.ini` (`15,869 B`, `autoaim=35`) untouched.
-- `reapply-after-update.sh` needs no doomengines entry: mods live under `/storage/user/Roms/PORTS/doomengines/`, never overwritten by runtime updates. PK3 restore source: `~/Downloads/Hdoom/`.
+- **Removed (Dec 27, 2026):** `HDoom Techdemo 11` (incomplete) and `Grezzo 2 v2.5` (mediocre performance), along with the scoped `# grezzo2-perf` hook in `Doom Engines.sh`. `main.lua`, `arc-d.gptk`, `radio.txt`, base `gzdoom.ini`, and `saves/doom.freedoom.phase2` left untouched.
 
 ## Custom Media, Boxart & Random Video (Added Dec 23, 2026)
 - **Artwork (`/storage/user/Images/<system_id>/`):** Pushed **10,023 untouched original PNGs** (`3.65 GB`, incl. 127 screenshot fallbacks; `~85.0 GB` still free on `/storage/user`). View full-size boxart cards via **`X` (`Gallery`)** inside any game list.
