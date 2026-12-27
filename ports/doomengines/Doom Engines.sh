@@ -185,7 +185,38 @@ export HACKSDL_VERBOSE=0
 # Run the game
 echo "[LOG]: Running ${ENGINE} with args: ${ARGS}"
 pm_platform_helper "$GAMEDIR/engines/$ENGINE" > /dev/null
+# grezzo2-perf: lock CPU+GPU to performance only for Grezzo 2, restore on exit
+ORIG_CPU_GOV=""
+ORIG_GPU_GOV=""
+restore_govs() {
+    if [ -n "$ORIG_CPU_GOV" ]; then
+        for g in /sys/devices/system/cpu/cpufreq/policy*/scaling_governor /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do
+            [ -w "$g" ] && echo "$ORIG_CPU_GOV" > "$g" 2>/dev/null || true
+        done
+        echo "[LOG]: grezzo2-perf restored cpu=$ORIG_CPU_GOV"
+        ORIG_CPU_GOV=""
+    fi
+    if [ -n "$ORIG_GPU_GOV" ] && [ -w /sys/class/devfreq/fde60000.gpu/governor ]; then
+        echo "$ORIG_GPU_GOV" > /sys/class/devfreq/fde60000.gpu/governor 2>/dev/null || true
+        echo "[LOG]: grezzo2-perf restored gpu=$ORIG_GPU_GOV"
+        ORIG_GPU_GOV=""
+    fi
+}
+case "$INI" in
+    *grezzo2.ini*)
+        [ -r /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor ] && ORIG_CPU_GOV="$(cat /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor 2>/dev/null)"
+        [ -r /sys/class/devfreq/fde60000.gpu/governor ] && ORIG_GPU_GOV="$(cat /sys/class/devfreq/fde60000.gpu/governor 2>/dev/null)"
+        trap 'restore_govs' EXIT INT TERM
+        for g in /sys/devices/system/cpu/cpufreq/policy*/scaling_governor /sys/devices/system/cpu/cpu*/cpufreq/scaling_governor; do
+            [ -w "$g" ] && echo performance > "$g" 2>/dev/null || true
+        done
+        [ -w /sys/class/devfreq/fde60000.gpu/governor ] && echo performance > /sys/class/devfreq/fde60000.gpu/governor 2>/dev/null || true
+        ARGS="$ARGS +cl_capfps 1"
+        echo "[LOG]: grezzo2-perf enabled (cpu=${ORIG_CPU_GOV}->performance gpu=${ORIG_GPU_GOV}->performance)"
+        ;;
+esac
 ./engines/$ENGINE $ARGS
+restore_govs
 
 # Cleanup
 pm_finish
