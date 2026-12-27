@@ -75,3 +75,6 @@ Path: `/storage/user/Roms/PORTS/doomengines/`. Engines: GZDoom 4.14.2, 4.11.3, C
 
 ## Verified Port: Touhou 6 (EoSD)
 - Built from `Anti-Anti-Anit/th06-arm64` (`TH_LANG TH_JP`, GLES 2.0) on CachyOS `aarch64-linux-gnu-gcc 16.2.0` linking `plumOS` SDL2/image/ttf/asound with `-Wl,--allow-shlib-undefined` and `ports/touhou6/glibc_compat.c` (`--wrap=atan2f,fmodf,__isoc23_strtol` -> `GLIBC_2.17`). Avoid `set -u` when sourcing PortMaster `control.txt`.
+
+## Verified Port: DBZ Budokai Tenkaichi 3 (`tenkaichi-r36`)
+- Prebuilt `aarch64` binary (`GLIBC <= 2.27`) with `libSDL3.so.0` (`sdl2-backend`); place `${PLUMOS_ROOT}/lib/rgb10max3` before `libs.aarch64` in `LD_LIBRARY_PATH`, leave `LD_PRELOAD` untouched, avoid `set -u`, use `ALSA softvol`, and lock CPU+GPU (`fde60000.gpu`) to `performance` with `EXIT`/`INT`/`TERM` restore (no `zram` needed on 2 GB ARC-D). Note: `plumOS` has no `armhf ld-linux`.

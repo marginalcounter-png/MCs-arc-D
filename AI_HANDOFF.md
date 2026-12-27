@@ -130,3 +130,11 @@ Read this file first before suggesting commands. Host PC is **CachyOS** (`x86_64
 - **Installed (Dec 27, 2026):** Native ARM64 build from `Anti-Anti-Anit/th06-arm64` (`TH_LANG TH_JP`, OpenGL ES 2.0 `WebGL.cpp` backend, `640x480` native), verified working on RG ARC-D.
 - **GLIBC <= 2.36:** Relinked with `ports/touhou6/glibc_compat.c` wrapping `atan2f`, `fmodf`, and `__isoc23_strtol` to `GLIBC_2.17` (max `libc` `GLIBC_2.34`, `libm` `GLIBC_2.27`, `libstdc++` `GLIBCXX_3.4.29`).
 - **Assets & Layout:** `/storage/user/Roms/PORTS/touhou6/` holds `th06`, `紅魔郷{CM,ED,IN,MD,ST,TL}.DAT` (from `KOUMA_102F.ISO`), `bgm/th06_01..17.wav`, `msgothic.ttc` (`NotoSansCJK-Regular.ttc` index 0), `libs/hacksdl.so`, and `touhou6.gptk`. Do NOT use `set -u` in `Touhou 6.sh`.
+
+## DBZ Budokai Tenkaichi 3 (`PORTS/DBZ Budokai Tenkaichi 3.sh`)
+- **Installed & Verified (Dec 27, 2026):** `impressivestay6355-cmyk/tenkaichi-r36` (`v1.10`, native `aarch64`, `GLIBC <= 2.27`, OpenGL ES 3) unpacked from Redump `SLUS-21678` (`gamedata/` `2.8G`, 13 files, `layout=afs`; `assets/bt3.iso` deleted, `/storage/user` `~77.8G` free).
+- **Performance & Config:** `aspect_milli=1333` + `menus_43=1` (native `4:3`), `fx_off=56`, `frameskip=0`, `rgb10max3` before `libs.aarch64`, `ALSA softvol`, scoped CPU+GPU `performance` governor restored on exit (no `zram`). `log.txt`: `60 FPS` menus, `29.8–30.0 FPS` (`99–102%`) fights.
+- **Opening Audio:** `gamedata/disc/DATA/ZS3USOP.ADX` swapped to user-supplied vocal track (`48000 Hz` stereo CRI ADX, `4,496,000` samples / `93.667s` via `ffmpeg -c:a adpcm_adx`); original saved at `dbzbt3/ZS3USOP.ADX.orig`.
+
+## Compatibility Check Notes (Dec 27, 2026)
+- **GTA Vice City:** `glOSports-gtavc` (`armhf`) blocked (`NO armhf ld-linux` on `plumOS`). `Hezkore/hez-gta-re3` (`miami` branch, native `aarch64`) is viable: `libopenal.so.1`, `libsndfile.so.1`, `libmpg123.so.0`, `libEGL.so.1`, `libGLESv2.so.2`, and `libSDL2-2.0.so.0` exist; `libglfw.so.3` missing, use CMake `LIBRW_GL3_GFXLIB=SDL2` (`-gl3-sdl2`).
