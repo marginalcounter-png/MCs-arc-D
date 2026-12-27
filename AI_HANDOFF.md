@@ -4,11 +4,13 @@ Read this file first before suggesting commands. Host PC is **CachyOS** (`x86_64
 
 ## Pending TODO — Remove Once Completed
 - **Missing boxart/screenshots (~327 on ARC-D, mostly WS/WSC WonderWitch `(Unl)` homebrew like `Artisan`, `3D Othello`, plus small NES/GBC/GBA/PCE/MSX gaps):** Neither `libretro-thumbnails` nor ScreenScraper had them. Next step: grab covers/screenshots from alternate sources (LaunchBox DB, MobyGames, GameFAQs, web search, or running the ROMs for captures), push originals to `/storage/user/Images/<system_id>/` (and Pegasus `media/`), **then delete this TODO section and `git push`.**
+- **Grezzo 2 resolution test (`RG ARC-D`):** Test lowering `vid_scalefactor=0.75` (`480×360`) in `configs/gzdoom/grezzo2.ini` if new rooms or heavy fights still dip under 35 FPS.
+- **Touhou 6 (*Embodiment of Scarlet Devil* / 東方紅魔郷 v1.02h, `RG ARC-D`):** Supply original v1.02h `.DAT` assets (`東方紅魔郷.exe` SHA-256 `9f76483c46256804792399296619c1274363c31cd8f1775fafb55106fb852245`), WAV BGM, and `msgothic.ttc`. Check **PortMaster Discord** beta port first (verify `glibc <= 2.34` and adapt launcher for plumOS); otherwise cross-compile `GensokyoClub/th06` (`portable`) or `Anti-Anti-Anit/th06-arm64` (`aarch64`, `glibc <= 2.34`, `gl4es` or `-DUSE_GLES=ON`) into `/storage/user/Roms/PORTS/touhou6/` with `gptokeyb` Fake Keyboard (`B`=Z, `X`=X, `A`/`L1`/`R1`=LShift, `Y`=Ctrl, `START`=Esc). Avoid `box86`+Wine, `CNTianQi233/th06-sdl2` (32-bit only), and `cardanawandra/th06` (Mali broken).
 
 ## Hardware & OS State
 - **Device:** Anbernic RG ARC-D (RK3566, 2 GB RAM, 640x480 IPS, 6 face buttons + D-pad, no analog sticks).
 - **Internal eMMC (`mmcblk0`):** Wiped with zeros (`dd if=/dev/zero`). Do not instruct wiping again. Unbrickable via Rockchip Maskrom (`2207:...` on `DC` port) if SD fails.
-- **Active OS:** `plumOS-RK3566 v0.2.5` (delta runtime over `v0.2.4` Base OS; adds SD2 exFAT support, `Built-ins On TOP`, and `yabasanshiro-pirry` SH-2 sync fix) on `TF1` (`mmcblk1`, 90.0 GB free on `/storage/user`). `TF2` is empty.
+- **Active OS:** `plumOS-RK3566 v0.2.5` (delta runtime over `v0.2.4` Base OS; adds SD2 exFAT support, `Built-ins On TOP`, and `yabasanshiro-pirry` SH-2 sync fix) on `TF1` (`mmcblk1`, 79.8 GB free on `/storage/user`). `TF2` is empty.
   - OS/runtime root: `/storage/plumos-rk3566/frontend` (`GLIBC 2.36`, Python at `bin/plumos-python`).
   - User data root: `/storage/user` (`Roms/`, `BIOS/`, `updates/`).
 - **USB / ADB Rules:**
@@ -114,8 +116,9 @@ Read this file first before suggesting commands. Host PC is **CachyOS** (`x86_64
 - Disable redundant `gptokeyb` if the game supports SDL2 gamepads natively; `plumos-pm-exit-chord` (`F + START`) handles exit chord detection independently.
 
 ## Doom Engines Mod Library (Installed)
-- **Installed:** `HDoom Techdemo 11` (`mods/m12-hdoom_techdemo11.pk3`, 68 MB) -> `doomfiles/Mods/HDoom - Techdemo 11.doom` -> `configs/gzdoom/hdoom_techdemo11.ini` (`autoaim=0`, `cl_doautoaim=false`; L2/R2 freelook works because base INI already maps `Ins/PgUp`). IWAD `freedoom2.wad`. Otherwise `mods/` holds only `.gitkeep`.
-- `Doom Engines.sh`, `main.lua`, `arc-d.gptk`, `radio.txt` untouched (`radio.txt` = 2). Base `gzdoom.ini` untouched (15,869 B, `autoaim=35`).
+- **Installed:** `HDoom Techdemo 11` (`mods/m12-hdoom_techdemo11.pk3`, 68 MB) -> `doomfiles/Mods/HDoom - Techdemo 11.doom` -> `configs/gzdoom/hdoom_techdemo11.ini` (`autoaim=0`, `cl_doautoaim=false`; L2/R2 freelook works because base INI already maps `Ins/PgUp`). IWAD `freedoom2.wad`.
+- **Installed (Dec 26, 2026):** `Grezzo 2 v2.5` (Christmas Update) in `mods/grezzo2/` (21 files incl. `freedoom2_g2.wad`, `skulltag_shim.pk3`, patched `skulltagcontentworking.pk3`, patched `grezzo2.pk3`, `grezzo2_movil.pk3`; `BOTS.pk3` excluded) -> `doomfiles/Mods/Grezzo 2.doom` -> `configs/gzdoom/grezzo2.ini` (`con_notifytime=0`, `screenblocks=11`, `vid_scalefactor=1`, `vid_vsync=false`, `gl_precache=true`, `cl_capfps=true`, `uiscale=1`, `snd_channels=64`, `snd_efx=false`, `snd_waterreverb=false`, `cl_maxdecals=64`, `r_maxparticles=64`, `r_line_distance_cull=3000`, `r_sprite_distance_cull=3000`, `r_mirror_recursions=1`, `r_portal_recursions=1`, `gl_coronas=false`, `gl_weaponlight=0`, `gl_menu_blur=0`, `grezzo2_calidad=1`, `grezzo_fx_pct=25`, `grezzo_fx_max=80`, `grezzo_fx_maxdano=60`, PS1 turning + `cl_run=true`, double-tap `Z`=smoke / `R2`=reload / `L2`=kick). Restore sources: `~/Downloads/grezzo-2-win.zip` (`1.2G`) + `~/Downloads/GREZZO 2 - MOBILE.apk` (`159M`).
+- `Doom Engines.sh` has one scoped `# grezzo2-perf` hook (`*grezzo2.ini*` only): locks CPU (`policy0`) + Mali-G52 (`fde60000.gpu`) to `performance`, appends `+cl_capfps 1` (`35 FPS` native lock), and restores `ondemand` / `simple_ondemand` on exit (verified in `log.txt`). `main.lua`, `arc-d.gptk`, `radio.txt` (`2`), and base `gzdoom.ini` (`15,869 B`, `autoaim=35`) untouched.
 - `reapply-after-update.sh` needs no doomengines entry: mods live under `/storage/user/Roms/PORTS/doomengines/`, never overwritten by runtime updates. PK3 restore source: `~/Downloads/Hdoom/`.
 
 ## Custom Media, Boxart & Random Video (Added Dec 23, 2026)
@@ -125,3 +128,4 @@ Read this file first before suggesting commands. Host PC is **CachyOS** (`x86_64
 - **`Random Video` (System #2, `sort_order: 2`) & `Ports → Videos`:**
   - `videos_app` (`/storage/user/Roms/PORTS/videos/videos_app`, `GLIBC <= 2.34`) renders an `SDL2`+`SDL2_ttf` file browser over `/storage/user/Videos/` (or jumps straight to shuffled infinite playback with `--random`), forwarding `retrogame_joypad` evdev controls via `/tmp/mpv.sock` JSON IPC (`A` pause, D-pad L/R ±10s, `L2/R2` ±60s, `L1/R1` prev/next, D-pad U/D or `Z/C` vol, `Y` OSD, `B/SELECT/F+START` exit).
   - Hooked in `systems.json` (`randomvideo`, `sort_order: 2`), `plumos-retroarch-launch` (line 4), and excluded from `plumos-random-launch`. Run `scripts/restore-random-video-hook.sh` if a plumOS runtime update resets those files.
+  - **South Park (Dec 26, 2026):** Pushed `S05` (`14`) + `S06` (`17`) — Seasons `1–6` now on ARC-D (`79.8 GB` free on `/storage/user`).
