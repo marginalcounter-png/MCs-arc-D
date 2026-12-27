@@ -53,7 +53,7 @@ Read this file first before suggesting commands. Host PC is **CachyOS** (`x86_64
 - **`/home/mc/plumos/backups/` (`~/plumos/backups/`, `29G` verified Dec 24, 2026):** `plumos-backup-20261224-135654.tar.gz` (`4.2G`, `60,109` entries, `326` BIOS extracted, `60` saves) + `plumos-user-roms-media-20261224-140835.tar` (`25G`, `20,477` entries, all 23 other consoles + `Images`/`Videos`/`.config`, `bk2.err` `0` bytes).
 - **CLI Tools Installed:** `adb` (`android-tools 37.0.1`), `gh` (`github-cli 2.108.0`), `wl-clipboard`, `xclip`, `git`, `python3`, `zip`, `unzip`, `smartmontools` (install `aarch64-linux-gnu-gcc` / `chdman` on demand if porting later; remember CachyOS ships `glibc 2.44` > plumOS `GLIBC 2.36`).
 - **External Backup (`backup0`):** No longer available (`Ricochet`, `Vectrex`, and `Jaguar` lost; `Saturn` and all 23 ARC-D consoles are safe inside `~/plumos/backups/`).
-- **Private PC Config Repo (`MCs-cachyos`):** Cloned at `~/MCs-cachyos` (`marginalcounter-png/MCs-cachyos`). Holds active `niri`/Wayland state, updated TODO list, `AI_PROMPT.md`, and archived `kanji-os/` scripts.
+- **Private PC Config Repo (`MCs-cachyos`):** Cloned at `~/MCs-cachyos` (`marginalcounter-png/MCs-cachyos`). Holds active `niri`/Wayland state, updated TODO list, and `AI_PROMPT.md`.
 
 ## PlayStation Setup (`PS`)
 - **Folder & Format:** `/storage/user/Roms/PS/` (`PS` priority 10 in `systems.json`; `.chd` converted from Redump `.bin/.cue` via `scripts/push-ps1-chd.sh` using HDD-safe `ionice -c 3 nice -n 15 -np 2` and `--convert-only`/`--push-only`).
