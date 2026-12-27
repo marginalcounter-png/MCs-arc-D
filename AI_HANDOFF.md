@@ -125,3 +125,8 @@ Read this file first before suggesting commands. Host PC is **CachyOS** (`x86_64
   - `videos_app` (`/storage/user/Roms/PORTS/videos/videos_app`, `GLIBC <= 2.34`) renders an `SDL2`+`SDL2_ttf` file browser over `/storage/user/Videos/` (or jumps straight to shuffled infinite playback with `--random`), forwarding `retrogame_joypad` evdev controls via `/tmp/mpv.sock` JSON IPC (`A` pause, D-pad L/R ±10s, `L2/R2` ±60s, `L1/R1` prev/next, D-pad U/D or `Z/C` vol, `Y` OSD, `B/SELECT/F+START` exit).
   - Hooked in `systems.json` (`randomvideo`, `sort_order: 2`), `plumos-retroarch-launch` (line 4), and excluded from `plumos-random-launch`. Run `scripts/restore-random-video-hook.sh` if a plumOS runtime update resets those files.
   - **South Park (Dec 26, 2026):** Pushed `S05` (`14`) + `S06` (`17`) — Seasons `1–6` now on ARC-D (`79.8 GB` free on `/storage/user`).
+
+## Touhou 6 Setup (`PORTS/Touhou 6.sh`)
+- **Installed (Dec 27, 2026):** Native ARM64 build from `Anti-Anti-Anit/th06-arm64` (`TH_LANG TH_JP`, OpenGL ES 2.0 `WebGL.cpp` backend, `640x480` native), verified working on RG ARC-D.
+- **GLIBC <= 2.36:** Relinked with `ports/touhou6/glibc_compat.c` wrapping `atan2f`, `fmodf`, and `__isoc23_strtol` to `GLIBC_2.17` (max `libc` `GLIBC_2.34`, `libm` `GLIBC_2.27`, `libstdc++` `GLIBCXX_3.4.29`).
+- **Assets & Layout:** `/storage/user/Roms/PORTS/touhou6/` holds `th06`, `紅魔郷{CM,ED,IN,MD,ST,TL}.DAT` (from `KOUMA_102F.ISO`), `bgm/th06_01..17.wav`, `msgothic.ttc` (`NotoSansCJK-Regular.ttc` index 0), `libs/hacksdl.so`, and `touhou6.gptk`. Do NOT use `set -u` in `Touhou 6.sh`.

@@ -1,0 +1,22 @@
+back = enter
+start = esc
+guide = esc
+
+a = leftshift
+b = z
+x = x
+y = ctrl
+l3 = leftshift
+r3 = z
+
+l1 = leftshift
+r1 = leftshift
+l2 = q
+r2 = s
+
+up = up
+down = down
+left = left
+right = right
+left_analog_as_mouse = false
+right_analog_as_mouse = false

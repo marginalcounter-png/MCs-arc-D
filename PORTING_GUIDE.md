@@ -72,3 +72,6 @@ Path: `/storage/user/Roms/PORTS/doomengines/`. Engines: GZDoom 4.14.2, 4.11.3, C
 
 ### 3.1 Verified Mod Installs
 - Mod payloads (`*.pk3`, `*.wad`) are gitignored; only `.doom` descriptors and per-mod `.ini` files are committed.
+
+## Verified Port: Touhou 6 (EoSD)
+- Built from `Anti-Anti-Anit/th06-arm64` (`TH_LANG TH_JP`, GLES 2.0) on CachyOS `aarch64-linux-gnu-gcc 16.2.0` linking `plumOS` SDL2/image/ttf/asound with `-Wl,--allow-shlib-undefined` and `ports/touhou6/glibc_compat.c` (`--wrap=atan2f,fmodf,__isoc23_strtol` -> `GLIBC_2.17`). Avoid `set -u` when sourcing PortMaster `control.txt`.
