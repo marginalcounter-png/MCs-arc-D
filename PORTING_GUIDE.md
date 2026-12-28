@@ -78,3 +78,9 @@ Path: `/storage/user/Roms/PORTS/doomengines/`. Engines: GZDoom 4.14.2, 4.11.3, C
 
 ## Verified Port: DBZ Budokai Tenkaichi 3 (`tenkaichi-r36`)
 - Prebuilt `aarch64` binary (`GLIBC <= 2.27`) with `libSDL3.so.0` (`sdl2-backend`); place `${PLUMOS_ROOT}/lib/rgb10max3` before `libs.aarch64` in `LD_LIBRARY_PATH`, leave `LD_PRELOAD` untouched, avoid `set -u`, use `ALSA softvol`, and lock CPU+GPU (`fde60000.gpu`) to `performance` with `EXIT`/`INT`/`TERM` restore (no `zram` needed on 2 GB ARC-D). Note: `plumOS` has no `armhf ld-linux`.
+
+## Verified Port: GTA: Vice City (`reVC-sdl2`)
+- Use `mrxenginner/reVC` (`miami` branch) rather than `Hezkore/hez-gta-re3` because it keeps `src/skel/sdl2/sdl2.cpp`.
+- Cross-compile using an arch-independent header symlink dir (`~/plumos/vc-inc`: `SDL2`, `AL`, `GLES2`, `EGL`, `KHR`, `mpg123.h`) — never pass `-DOPENGL_INCLUDE_DIR=/usr/include` to `aarch64-linux-gnu-g++`, or x86_64 `bits/wordsize.h` shrinks `uintptr_t` to 32-bit!
+- Pass `CMAKE_PROJECT_INCLUDE` (not `CMAKE_TOOLCHAIN_FILE`) for `IMPORTED` `.so` targets, omit `/usr/lib:/usr/lib/aarch64-linux-gnu` from runtime `LD_LIBRARY_PATH` (so Mali `emulator/lib/libEGL.so.1` wins over Debian Mesa), disable `USE_TXD_CDIMAGE` on GLES (saves `1.2G` and fixes FBO readback texture corruption), set explicit 24-bit depth / `RGBA8`, call `ControlsManager.InitDefaultControlConfigJoyPad(16)` after direct `SDL_JoystickOpen`, and wrap `GLIBC 2.38+`/`2.43` + `-static-libstdc++` via `ports/vc/glibc_compat.c`.
+- **plumOS updates:** Queue with `plumos-system-update request <pkg>` only and reboot via `power-request` + `kill -USR1 1` (never call `apply-pending` live before reboot, or `init` rolls back with `frontend readiness was not confirmed before reboot`).

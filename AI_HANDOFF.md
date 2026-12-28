@@ -9,7 +9,7 @@ Read this file first before suggesting commands. Host PC is **CachyOS** (`x86_64
 ## Hardware & OS State
 - **Device:** Anbernic RG ARC-D (RK3566, 2 GB RAM, 640x480 IPS, 6 face buttons + D-pad, no analog sticks).
 - **Internal eMMC (`mmcblk0`):** Wiped with zeros (`dd if=/dev/zero`). Do not instruct wiping again. Unbrickable via Rockchip Maskrom (`2207:...` on `DC` port) if SD fails.
-- **Active OS:** `plumOS-RK3566 v0.2.5` (delta runtime over `v0.2.4` Base OS; adds SD2 exFAT support, `Built-ins On TOP`, and `yabasanshiro-pirry` SH-2 sync fix) on `TF1` (`mmcblk1`, 79.8 GB free on `/storage/user`). `TF2` is empty.
+- **Active OS:** `plumOS-RK3566 v0.2.7` (`runtime_healthy`, updated `0.2.5 -> 0.2.6 -> 0.2.7`; adds `RA: YABANJIN` Saturn core and DraStic dual-screen orientation fix; `random`, `randomvideo`, and `n64` standalone hooks preserved in `systems.json`) on `TF1` (`mmcblk1`, ~74.4 GB free on `/storage/user`). `TF2` is empty.
   - OS/runtime root: `/storage/plumos-rk3566/frontend` (`GLIBC 2.36`, Python at `bin/plumos-python`).
   - User data root: `/storage/user` (`Roms/`, `BIOS/`, `updates/`).
 - **USB / ADB Rules:**
@@ -39,7 +39,7 @@ Read this file first before suggesting commands. Host PC is **CachyOS** (`x86_64
 - **Update Steps:**
   1. Over `DC`, confirm `grep 'frontend' /proc/mounts` has 1 line and `plumos-storage-health status` is clean, then run `bash ~/mcs-arc-d/scripts/backup-system.sh`.
   2. Verify `sha256sum -c` on the host PC, `rm -f /storage/user/updates/plumos-rk3566-runtime-*.tar.gz`, push new `.tar.gz`, verify remote `sha256sum`, `sync`.
-  3. Unplug `DC` -> `START -> System Settings -> System Update` -> reboot -> check `Information`.
+  3. Either unplug `DC` -> `START -> System Settings -> System Update` -> reboot, OR queue via `plumos-system-update request <pkg>` **only** (never live `apply-pending` before reboot, or `init` rolls back!) and trigger clean reboot (`printf 'reboot\n' > /run/plumos-353m/power-request && kill -USR1 1`) -> check `Information`.
   4. Inspect new upstream scripts (`port-launch`, `shims/mount`, `mount-cleanup`, `retroarch-launch`, `settings.json`, `core-overrides.json`) before re-applying.
   5. Run `bash ~/mcs-arc-d/scripts/reapply-after-update.sh`, check for `WARN`, run `Refresh TOP`, and test N64, `Random Game`, Saturn, and PortMaster (`F + START` + clean `Shutdown`).
 
@@ -51,7 +51,7 @@ Read this file first before suggesting commands. Host PC is **CachyOS** (`x86_64
   - `cb` / `co` in `/usr/local/bin/` (auto `wl-clipboard` on Wayland / `xclip` on X11): `cb` executes clipboard via `bash /tmp/cb.in 2>&1 | tee /tmp/cb.out`; `co` strips overwritten `\r` ticks, prints `lines (bytes)`, and warns if `>20KB`.
 - **`/home/mc/mcs-arc-d` (`~/mcs-arc-d`):** Local clone of this repo (`origin` -> `marginalcounter-png/MCs-arc-D`, `gh` authenticated).
 - **`/home/mc/plumos/backups/` (`~/plumos/backups/`, `29G` verified Dec 24, 2026):** `plumos-backup-20261224-135654.tar.gz` (`4.2G`, `60,109` entries, `326` BIOS extracted, `60` saves) + `plumos-user-roms-media-20261224-140835.tar` (`25G`, `20,477` entries, all 23 other consoles + `Images`/`Videos`/`.config`, `bk2.err` `0` bytes).
-- **CLI Tools Installed:** `adb` (`android-tools 37.0.1`), `gh` (`github-cli 2.108.0`), `wl-clipboard`, `xclip`, `git`, `python3`, `zip`, `unzip`, `smartmontools` (install `aarch64-linux-gnu-gcc` / `chdman` on demand if porting later; remember CachyOS ships `glibc 2.44` > plumOS `GLIBC 2.36`).
+- **CLI Tools Installed:** `adb` (`android-tools 37.0.1`), `gh` (`github-cli 2.108.0`), `wl-clipboard`, `xclip`, `git`, `python3`, `zip`, `unzip`, `smartmontools` `aarch64-linux-gnu-gcc`, `cmake`, `ninja`, `unshield`, `mame-tools` (`chdman`), `bchunk` (remember CachyOS ships `glibc 2.44` > plumOS `GLIBC 2.36`).
 - **External Backup (`backup0`):** No longer available (`Ricochet`, `Vectrex`, and `Jaguar` lost; `Saturn` and all 23 ARC-D consoles are safe inside `~/plumos/backups/`).
 - **Private PC Config Repo (`MCs-cachyos`):** Cloned at `~/MCs-cachyos` (`marginalcounter-png/MCs-cachyos`). Holds active `niri`/Wayland state, updated TODO list, and `AI_PROMPT.md`.
 
@@ -137,5 +137,11 @@ Read this file first before suggesting commands. Host PC is **CachyOS** (`x86_64
 - **Performance & Config:** `aspect_milli=1333` + `menus_43=1` (native `4:3`), `fx_off=56`, `frameskip=0`, `rgb10max3` before `libs.aarch64`, `ALSA softvol`, scoped CPU+GPU `performance` governor restored on exit (no `zram`). `log.txt`: `60 FPS` menus, `29.8–30.0 FPS` (`99–102%`) fights.
 - **Opening Audio:** `gamedata/disc/DATA/ZS3USOP.ADX` swapped to user-supplied vocal track (`48000 Hz` stereo CRI ADX, `4,496,000` samples / `93.667s` via `ffmpeg -c:a adpcm_adx`); original saved at `dbzbt3/ZS3USOP.ADX.orig`.
 
-## Compatibility Check Notes (Dec 27, 2026)
-- **GTA Vice City:** `glOSports-gtavc` (`armhf`) blocked (`NO armhf ld-linux` on `plumOS`). `Hezkore/hez-gta-re3` (`miami` branch, native `aarch64`) is viable: `libopenal.so.1`, `libsndfile.so.1`, `libmpg123.so.0`, `libEGL.so.1`, `libGLESv2.so.2`, and `libSDL2-2.0.so.0` exist; `libglfw.so.3` missing, use CMake `LIBRW_GL3_GFXLIB=SDL2` (`-gl3-sdl2`).
+## Saturn Update (`v0.2.6` `RA: YABANJIN` + 4 New `.chd`s)
+- **`RA: YABANJIN`:** Available via **`SELECT -> CORES -> RA: YABANJIN`** (natively accepts `/storage/user/BIOS/saturn_bios.bin`, `mpr-17933.bin` NA/EU). `standalone:yabasanshiro-pirry` remains default.
+- **Added Dec 27, 2026 (ready to test):** `Burning Rangers (Japan).chd` (`273M`), `Cyberbots - Fullmetal Madness (Japan) (2M).chd` (`342M`), `Dennou Senki - Virtual On - Cyber Troopers (Japan).chd` (`234M`), `Metal Slug - Super Vehicle-001 (Japan) (Rev A).chd` (`322M`, 1 MB RAM cart). `7` Saturn `.chd`s total.
+
+## GTA: Vice City (`PORTS/Vice City.sh` -> `vc/reVC`)
+- **Installed & Verified (Dec 27, 2026):** Native ARM64 `mrxenginner/reVC` (`miami` branch, has `src/skel/sdl2/sdl2.cpp`), OpenGL ES 3.2, full original PC assets + all 1,221 radio/audio files (`~1.5G`), `ALSA softvol`, `rgb10max3/libSDL2`, scoped CPU+GPU `performance` governor restored on exit.
+- **Patches & files (`ports/vc/`):** `Vice City.sh`, `glibc_compat.c` (`--wrap=sqrtf,acosf,asinf,atan2f,log10f,__isoc23_strtol,__isoc23_strtoul,__isoc23_sscanf` + `-static-libstdc++`, `GLIBC <= 2.36`), `librw-arcd.patch` (GLES 3.1/2.0 profile priority, `RGBA8` + 24-bit depth + 8-bit stencil + skip 1x MSAA, `<4px` DXT bounds guard), `revc-arcd.patch` (direct `retrogame_joypad` open + `InitDefaultControlConfigJoyPad(16)`, menu-only `DPAD_*` buttons, `USE_TXD_CDIMAGE` disabled to avoid broken Mali-G52 FBO readback into `txd.img` & save `1.2G`, `PLUMOS_ARCD_V3=1` Saturn `R1`/`R2` chord layer).
+- **`v3` Saturn Controls (`PLUMOS_ARCD_V3=1`):** `D-Pad` Move/Steer · `B` Sprint/Gas/Zoom- · `A` Jump/Brake/Zoom+ · `Y` Fire/Drive-By · `X` Enter/Exit Car · `Z`/`C` Weapon-/+ & Look L/R (`Z+C` Look Behind) · `L1` Lock-On/Handbrake · `L2` Phone/Radio · `SELECT` Cycle Cam · `START` Pause/Map · **Hold `R1`** Right Stick (`+L2`=`L3` Crouch/Horn, `+X`=`R3` Look Back/Sub-Mission) · **Hold `R2`** 50% Half-Analog Tilt · `F + START` Exit.

@@ -1,0 +1,122 @@
+diff --git a/src/gl/gl3device.cpp b/src/gl/gl3device.cpp
+index 6a4c8dd..44c1713 100644
+--- a/src/gl/gl3device.cpp
++++ b/src/gl/gl3device.cpp
+@@ -1532,10 +1532,10 @@ static struct {
+ 	int gl;
+ 	int major, minor;
+ } profiles[] = {
+-	{ SDL_GL_CONTEXT_PROFILE_CORE, 3, 3 },
+-	{ SDL_GL_CONTEXT_PROFILE_CORE, 2, 1 },
+ 	{ SDL_GL_CONTEXT_PROFILE_ES, 3, 1 },
+ 	{ SDL_GL_CONTEXT_PROFILE_ES, 2, 0 },
++	{ SDL_GL_CONTEXT_PROFILE_CORE, 3, 3 },
++	{ SDL_GL_CONTEXT_PROFILE_CORE, 2, 1 },
+ 	{ 0, 0, 0 },
+ };
+ 
+@@ -1548,7 +1548,17 @@ startSDL2(void)
+ 
+ 	mode = &glGlobals.modes[glGlobals.currentMode];
+ 
+-	SDL_GL_SetAttribute(SDL_GL_MULTISAMPLESAMPLES, glGlobals.numSamples);
++	// PLUMOS_GL_ATTRS: explicit 24-bit depth, RGBA8, stencil8; avoid 1-sample MSAA quirk
++	SDL_GL_SetAttribute(SDL_GL_RED_SIZE, 8);
++	SDL_GL_SetAttribute(SDL_GL_GREEN_SIZE, 8);
++	SDL_GL_SetAttribute(SDL_GL_BLUE_SIZE, 8);
++	SDL_GL_SetAttribute(SDL_GL_ALPHA_SIZE, 8);
++	SDL_GL_SetAttribute(SDL_GL_DEPTH_SIZE, 24);
++	SDL_GL_SetAttribute(SDL_GL_STENCIL_SIZE, 8);
++	SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
++	if (glGlobals.numSamples > 1) {
++		SDL_GL_SetAttribute(SDL_GL_MULTISAMPLESAMPLES, glGlobals.numSamples);
++	}
+ 
+ 	int i;
+ 	for(i = 0; profiles[i].gl; i++){
+@@ -1566,16 +1576,20 @@ startSDL2(void)
+ 				SDL_SetWindowDisplayMode(win, NULL);
+ 		}
+ 		if(win){
+-			gl3Caps.gles = profiles[i].gl == SDL_GL_CONTEXT_PROFILE_ES;
+-			gl3Caps.glversion = profiles[i].major*10 + profiles[i].minor;
+-			break;
++			ctx = SDL_GL_CreateContext(win);
++			if(ctx){
++				gl3Caps.gles = profiles[i].gl == SDL_GL_CONTEXT_PROFILE_ES;
++				gl3Caps.glversion = profiles[i].major*10 + profiles[i].minor;
++				break;
++			}
++			SDL_DestroyWindow(win);
++			win = nil;
+ 		}
+ 	}
+-	if(win == nil){
++	if(win == nil || ctx == nil){
+ 		RWERROR((ERR_GENERAL, SDL_GetError()));
+ 		return 0;
+ 	}
+-	ctx = SDL_GL_CreateContext(win);
+ 
+ 	if (!((gl3Caps.gles ? gladLoadGLES2Loader : gladLoadGLLoader) ((GLADloadproc) SDL_GL_GetProcAddress, gl3Caps.glversion)) ) {
+ 		RWERROR((ERR_GENERAL, "gladLoadGLLoader failed"));
+@@ -1585,6 +1599,16 @@ startSDL2(void)
+ 	}
+ 
+ 	printf("OpenGL version: %s\n", glGetString(GL_VERSION));
++	{
++		int db = 0, sb = 0, ms = 0, maxv = 0;
++		SDL_GL_GetAttribute(SDL_GL_DEPTH_SIZE, &db);
++		SDL_GL_GetAttribute(SDL_GL_STENCIL_SIZE, &sb);
++		SDL_GL_GetAttribute(SDL_GL_MULTISAMPLESAMPLES, &ms);
++		glGetIntegerv(GL_MAX_VERTEX_UNIFORM_VECTORS, &maxv);
++		printf("[vc] GL depth=%d stencil=%d msaa=%d maxVertUniformVecs=%d gles=%d ver=%d dxt=%d\n",
++		       db, sb, ms, maxv, gl3Caps.gles, gl3Caps.glversion, !!GLAD_GL_EXT_texture_compression_s3tc);
++		fflush(stdout);
++	}
+ 
+ 	glGlobals.window = win;
+ 	glGlobals.glcontext = ctx;
+diff --git a/src/image.cpp b/src/image.cpp
+index 36376fd..57200b3 100644
+--- a/src/image.cpp
++++ b/src/image.cpp
+@@ -162,9 +162,9 @@ decompressDXT1(uint8 *adst, int32 w, int32 h, uint8 *src)
+ 			indices >>= 2;
+ 		}
+ 
+-		/* write bytes */
+-		for(uint32 l = 0; l < 4; l++)
+-			for(uint32 k = 0; k < 4; k++){
++		/* write bytes (PLUMOS_DXT_BOUNDS) */
++		for(uint32 l = 0; l < 4; l++) if((int32)(y+l) < h)
++			for(uint32 k = 0; k < 4; k++) if((int32)(x+k) < w){
+ 				dst[(y+l)*w + x+k][0] = c[idx[l*4+k]][0];
+ 				dst[(y+l)*w + x+k][1] = c[idx[l*4+k]][1];
+ 				dst[(y+l)*w + x+k][2] = c[idx[l*4+k]][2];
+@@ -220,9 +220,9 @@ decompressDXT3(uint8 *adst, int32 w, int32 h, uint8 *src)
+ 			alphas >>= 4;
+ 		}
+ 
+-		/* write bytes */
+-		for(uint32 l = 0; l < 4; l++)
+-			for(uint32 k = 0; k < 4; k++){
++		/* write bytes (PLUMOS_DXT_BOUNDS) */
++		for(uint32 l = 0; l < 4; l++) if((int32)(y+l) < h)
++			for(uint32 k = 0; k < 4; k++) if((int32)(x+k) < w){
+ 				dst[(y+l)*w + x+k][0] = c[idx[l*4+k]][0];
+ 				dst[(y+l)*w + x+k][1] = c[idx[l*4+k]][1];
+ 				dst[(y+l)*w + x+k][2] = c[idx[l*4+k]][2];
+@@ -307,9 +307,9 @@ decompressDXT5(uint8 *adst, int32 w, int32 h, uint8 *src)
+ 			alphas >>= 3;
+ 		}
+ 
+-		/* write bytes */
+-		for(uint32 l = 0; l < 4; l++)
+-			for(uint32 k = 0; k < 4; k++){
++		/* write bytes (PLUMOS_DXT_BOUNDS) */
++		for(uint32 l = 0; l < 4; l++) if((int32)(y+l) < h)
++			for(uint32 k = 0; k < 4; k++) if((int32)(x+k) < w){
+ 				dst[(y+l)*w + x+k][0] = c[idx[l*4+k]][0];
+ 				dst[(y+l)*w + x+k][1] = c[idx[l*4+k]][1];
+ 				dst[(y+l)*w + x+k][2] = c[idx[l*4+k]][2];

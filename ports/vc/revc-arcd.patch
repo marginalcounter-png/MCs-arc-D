@@ -1,0 +1,214 @@
+diff --git a/src/core/Streaming.cpp b/src/core/Streaming.cpp
+index 83bb21b..c952743 100644
+--- a/src/core/Streaming.cpp
++++ b/src/core/Streaming.cpp
+@@ -259,7 +259,7 @@ CStreaming::Init2(void)
+ void
+ CStreaming::Init(void)
+ {
+-#ifdef USE_TXD_CDIMAGE
++#if 0 // PLUMOS_NO_TXD_IMG: avoid buggy GLES FBO readback & save 1.2GB
+ 	if(!CanVideoCardDoDXT()){
+ 		int txdHandle = CFileMgr::OpenFile("MODELS\\TXD.IMG", "r");
+ 		if (txdHandle)
+diff --git a/src/skel/sdl2/sdl2.cpp b/src/skel/sdl2/sdl2.cpp
+index 7b8bcbb..0d2f031 100644
+--- a/src/skel/sdl2/sdl2.cpp
++++ b/src/skel/sdl2/sdl2.cpp
+@@ -65,6 +65,9 @@ static psGlobalType PsGlobal;
+ 
+ static SDL_GameController* gamepad1 = nullptr;
+ static SDL_GameController* gamepad2 = nullptr;
++static SDL_Joystick* gPlumosRawJoy1 = nullptr; // PLUMOS_RAWJOY_V1
++static bool gPlumosLogPad = false;
++static int gPlumosTicks = 0;
+ 
+ #define PSGLOBAL(var) (((psGlobalType *)(RsGlobal.ps))->var)
+ 
+@@ -720,7 +723,37 @@ void _InputInitialiseJoys()
+         }
+     }
+ 
+-    // TODO SDL2 the part below seems unnecessary SDL2 (at least on Linux), remove in the future
++    // PLUMOS_RAWJOY_V1: directly open retrogame_joypad at startup
++    if (getenv("PLUMOS_ARCD_V3") != nullptr) {
++        SDL_InitSubSystem(SDL_INIT_JOYSTICK | SDL_INIT_GAMECONTROLLER);
++        int nj = SDL_NumJoysticks();
++        printf("[vc] SDL_NumJoysticks=%d\n", nj);
++        for (int i = 0; i < nj; i++) {
++            const char* nm = SDL_JoystickNameForIndex(i);
++            int isGC = SDL_IsGameController(i);
++            SDL_Joystick* tj = SDL_JoystickOpen(i);
++            int nb = tj ? SDL_JoystickNumButtons(tj) : -1;
++            int na = tj ? SDL_JoystickNumAxes(tj) : -1;
++            printf("[vc] joy[%d]='%s' btns=%d axes=%d isGC=%d\n", i, nm ? nm : "?", nb, na, isGC);
++            bool pick = (tj && nb >= 13 && (gPlumosRawJoy1 == nullptr || (nm && strstr(nm, "retrogame"))));
++            if (pick) {
++                if (gPlumosRawJoy1 && gPlumosRawJoy1 != tj) SDL_JoystickClose(gPlumosRawJoy1);
++                gPlumosRawJoy1 = tj;
++                PSGLOBAL(joy1id) = SDL_JoystickInstanceID(tj);
++                printf("[vc] PICKED joy[%d] '%s' inst=%d\n", i, nm ? nm : "?", PSGLOBAL(joy1id));
++                // PLUMOS_JOYBIND_V1
++                if (ControlsManager.ms_padButtonsInited < 16) {
++                    ControlsManager.InitDefaultControlConfigJoyPad(16);
++                    printf("[vc] init default joypad bindings -> %u\n", ControlsManager.ms_padButtonsInited);
++                }
++            } else if (tj) {
++                SDL_JoystickClose(tj);
++            }
++        }
++        fflush(stdout);
++    }
++
++        // TODO SDL2 the part below seems unnecessary SDL2 (at least on Linux), remove in the future
+     /*for (int i = 0; i <= SDL_NumJoysticks(); i++) {
+         if (!IsThisJoystickBlacklisted(i)) {
+             if (PSGLOBAL(joy1id) == -1)
+@@ -1908,10 +1941,25 @@ void CapturePad(RwInt32 padID)
+     else
+         assert("invalid padID");
+ 
+-    if (gamepad == nullptr)
++    SDL_Joystick* joy = nullptr;
++    if (padID == 0 && gPlumosRawJoy1 != nullptr && getenv("PLUMOS_ARCD_V3") != nullptr) {
++        joy = gPlumosRawJoy1;
++        if (ControlsManager.ms_padButtonsInited < 16) {
++            ControlsManager.InitDefaultControlConfigJoyPad(16);
++            printf("[vc] late init default joypad bindings -> %u\n", ControlsManager.ms_padButtonsInited);
++            fflush(stdout);
++        }
++        if (!gPlumosLogPad) {
++            gPlumosLogPad = true;
++            printf("[vc] CapturePad ACTIVE on rawJoy1 '%s' btns=%d\n",
++                   SDL_JoystickName(joy) ? SDL_JoystickName(joy) : "?", SDL_JoystickNumButtons(joy));
++            fflush(stdout);
++        }
++    } else if (gamepad != nullptr) {
++        joy = SDL_GameControllerGetJoystick(gamepad);
++    } else {
+         return;
+-
+-    SDL_Joystick* joy = SDL_GameControllerGetJoystick(gamepad);
++    }
+     int joyId = SDL_JoystickInstanceID(joy);
+     int numAxes = SDL_JoystickNumAxes(joy);
+ 
+@@ -1925,7 +1973,7 @@ void CapturePad(RwInt32 padID)
+ 
+     // Update buttons state
+     for (int i = 0; i < SDL_CONTROLLER_BUTTON_MAX; ++i) {
+-        int state = SDL_GameControllerGetButton(gamepad, (SDL_GameControllerButton) i);
++        int state = gamepad ? SDL_GameControllerGetButton(gamepad, (SDL_GameControllerButton) i) : 0;
+         assert(state == 0 || state == 1);
+         ControlsManager.m_NewState.buttons[i] = state;
+         ControlsManager.m_NewState.mappedButtons[i] = !!state;
+@@ -1937,8 +1985,8 @@ void CapturePad(RwInt32 padID)
+ 
+     if (ControlsManager.m_NewState.isGamepad) {
+         // TRIGGERLEFT/RIGHT are in range 0..32767, which needs to be converted to -1 (released) .. 1 (pressed)
+-        float lt = (SDL_GameControllerGetAxis(gamepad, SDL_CONTROLLER_AXIS_TRIGGERLEFT) - 16384.0) / 16384.0;
+-        float rt = (SDL_GameControllerGetAxis(gamepad, SDL_CONTROLLER_AXIS_TRIGGERRIGHT) - 16384.0) / 16384.0;
++        float lt = gamepad ? (SDL_GameControllerGetAxis(gamepad, SDL_CONTROLLER_AXIS_TRIGGERLEFT) - 16384.0) / 16384.0 : 0.0f;
++        float rt = gamepad ? (SDL_GameControllerGetAxis(gamepad, SDL_CONTROLLER_AXIS_TRIGGERRIGHT) - 16384.0) / 16384.0 : 0.0f;
+ 
+         // glfw returns 0.0 for non-existent axises(which is bullocks) so we treat it as deadzone, and keep value of previous frame.
+         // otherwise if this axis is present, -1 = released, 1 = pressed
+@@ -1950,6 +1998,58 @@ void CapturePad(RwInt32 padID)
+     }
+     // TODO? L2-R2 axes(not buttons-that's fine) on joysticks that don't have SDL gamepad mapping AREN'T handled, and I think it's impossible to do without mapping.
+ 
++    // PLUMOS_ARCD_V3_CLEAN: RG ARC-D v3 Saturn 6-button + R1/R2 chord layer
++    const bool useArcD = (getenv("PLUMOS_ARCD_V3") != nullptr && SDL_JoystickNumButtons(joy) >= 17);
++    float arcLx = 0.0f, arcLy = 0.0f, arcRx = 0.0f, arcRy = 0.0f;
++    if (useArcD) {
++        bool btnB   = SDL_JoystickGetButton(joy, 0);  // B (bot-mid)   -> PS2 Cross    (Sprint/Gas/Zoom-)
++        bool btnA   = SDL_JoystickGetButton(joy, 1);  // A (bot-left)  -> PS2 Square   (Jump/Brake/Zoom+)
++        bool btnX   = SDL_JoystickGetButton(joy, 2);  // X (top-left)  -> PS2 Triangle (Car) | R1+X -> R3
++        bool btnY   = SDL_JoystickGetButton(joy, 3);  // Y (top-mid)   -> PS2 Circle   (Fire/Drive-By)
++        bool btnL1  = SDL_JoystickGetButton(joy, 4);  // L1            -> PS2 R1       (Lock-On/Handbrake)
++        bool btnR1  = SDL_JoystickGetButton(joy, 5);  // R1 MODIFIER   -> Right Stick + L3/R3 chords
++        bool btnL2  = SDL_JoystickGetButton(joy, 6);  // L2            -> PS2 L1       (Cam/Phone/Radio) | R1+L2 -> L3
++        bool btnR2  = SDL_JoystickGetButton(joy, 7);  // R2 MODIFIER   -> 50% Half-Analog Tilt
++        bool btnSel = SDL_JoystickGetButton(joy, 8);  // SELECT        -> PS2 Select   (Cycle Cam)
++        bool btnSta = SDL_JoystickGetButton(joy, 9);  // START         -> PS2 Start    (Pause/Map)
++        bool btnZ   = SDL_JoystickGetButton(joy, 11); // Z (top-right) -> PS2 L2       (Gun-/Look L)
++        bool btnC   = SDL_JoystickGetButton(joy, 12); // C (bot-right) -> PS2 R2       (Gun+/Look R) [Z+C=Back]
++        bool dpU    = SDL_JoystickGetButton(joy, 13);
++        bool dpD    = SDL_JoystickGetButton(joy, 14);
++        bool dpL    = SDL_JoystickGetButton(joy, 15);
++        bool dpR    = SDL_JoystickGetButton(joy, 16);
++
++        memset(ControlsManager.m_NewState.buttons, 0, sizeof(ControlsManager.m_NewState.buttons));
++        memset(ControlsManager.m_NewState.mappedButtons, 0, sizeof(ControlsManager.m_NewState.mappedButtons));
++        auto setBtn = [](int idx, bool on) {
++            if (idx < 15) ControlsManager.m_NewState.buttons[idx] = on ? 1 : 0;
++            ControlsManager.m_NewState.mappedButtons[idx] = on ? 1 : 0;
++        };
++        setBtn(SDL_CONTROLLER_BUTTON_A,             btnB);
++        setBtn(SDL_CONTROLLER_BUTTON_B,             btnY);
++        setBtn(SDL_CONTROLLER_BUTTON_X,             btnA);
++        setBtn(SDL_CONTROLLER_BUTTON_Y,             btnX && !btnR1);
++        setBtn(SDL_CONTROLLER_BUTTON_RIGHTSTICK,    btnX && btnR1);
++        setBtn(SDL_CONTROLLER_BUTTON_LEFTSHOULDER,  btnL2 && !btnR1);
++        setBtn(SDL_CONTROLLER_BUTTON_LEFTSTICK,     btnL2 && btnR1);
++        setBtn(SDL_CONTROLLER_BUTTON_RIGHTSHOULDER, btnL1);
++        setBtn(SDL_CONTROLLER_BUTTON_BACK,          btnSel);
++        setBtn(SDL_CONTROLLER_BUTTON_START,         btnSta);
++        setBtn(15, btnZ);
++        setBtn(16, btnC);
++        if (!btnR1 && FrontEndMenuManager.m_bMenuActive) {
++            setBtn(SDL_CONTROLLER_BUTTON_DPAD_UP,    dpU);
++            setBtn(SDL_CONTROLLER_BUTTON_DPAD_DOWN,  dpD);
++            setBtn(SDL_CONTROLLER_BUTTON_DPAD_LEFT,  dpL);
++            setBtn(SDL_CONTROLLER_BUTTON_DPAD_RIGHT, dpR);
++        }
++        float sx = (dpR ? 1.0f : 0.0f) - (dpL ? 1.0f : 0.0f);
++        float sy = (dpD ? 1.0f : 0.0f) - (dpU ? 1.0f : 0.0f);
++        float sc = btnR2 ? 0.5f : 1.0f;
++        if (btnR1) { arcRx = sx * sc; arcRy = sy * sc; }
++        else       { arcLx = sx * sc; arcLy = sy * sc; }
++    }
++
+     if (ControlsManager.m_bFirstCapture == true) {
+         memcpy(&ControlsManager.m_OldState, &ControlsManager.m_NewState, sizeof(ControlsManager.m_NewState));
+         ControlsManager.m_bFirstCapture = false;
+@@ -1962,11 +2062,20 @@ void CapturePad(RwInt32 padID)
+     // Gamepad axes are guaranteed to return 0.0f if that particular gamepad doesn't have that axis.
+     // And that's really good for sticks, because gamepads return 0.0 for them when sticks are in released state.
+     // Stick position is converted from range [-32768; 32767] to [-1; +1]
+-    leftStickPos.x = (ControlsManager.m_NewState.isGamepad && numAxes >= 1) ? SDL_GameControllerGetAxis(gamepad, SDL_CONTROLLER_AXIS_LEFTX) / 32768.0f : 0.0f;
+-    leftStickPos.y = (ControlsManager.m_NewState.isGamepad && numAxes >= 2) ? SDL_GameControllerGetAxis(gamepad, SDL_CONTROLLER_AXIS_LEFTY) / 32768.0f : 0.0f;
++    leftStickPos.x = (gamepad && ControlsManager.m_NewState.isGamepad && numAxes >= 1) ? SDL_GameControllerGetAxis(gamepad, SDL_CONTROLLER_AXIS_LEFTX) / 32768.0f : 0.0f;
++    leftStickPos.y = (gamepad && ControlsManager.m_NewState.isGamepad && numAxes >= 2) ? SDL_GameControllerGetAxis(gamepad, SDL_CONTROLLER_AXIS_LEFTY) / 32768.0f : 0.0f;
++
++    rightStickPos.x = (gamepad && ControlsManager.m_NewState.isGamepad && numAxes >= 3) ? SDL_GameControllerGetAxis(gamepad, SDL_CONTROLLER_AXIS_RIGHTX) / 32768.0f : 0.0f;
++    rightStickPos.y = (gamepad && ControlsManager.m_NewState.isGamepad && numAxes >= 4) ? SDL_GameControllerGetAxis(gamepad, SDL_CONTROLLER_AXIS_RIGHTY) / 32768.0f : 0.0f;
++    if (useArcD) { leftStickPos.x = arcLx; leftStickPos.y = arcLy; rightStickPos.x = arcRx; rightStickPos.y = arcRy; }
++    if (useArcD) {
++        gPlumosTicks++;
++        if (gPlumosTicks == 1 || gPlumosTicks == 60 || gPlumosTicks == 180) {
++            printf("[vc] tick=%d\n", gPlumosTicks);
++            fflush(stdout);
++        }
++    }
+ 
+-    rightStickPos.x = (ControlsManager.m_NewState.isGamepad && numAxes >= 3) ? SDL_GameControllerGetAxis(gamepad, SDL_CONTROLLER_AXIS_RIGHTX) / 32768.0f : 0.0f;
+-    rightStickPos.y = (ControlsManager.m_NewState.isGamepad && numAxes >= 4) ? SDL_GameControllerGetAxis(gamepad, SDL_CONTROLLER_AXIS_RIGHTY) / 32768.0f : 0.0f;
+ 
+     {
+         if (CPad::m_bMapPadOneToPadTwo)
+@@ -2000,7 +2109,7 @@ void CapturePad(RwInt32 padID)
+ 
+ void joysChangeCB(int jid, int event)
+ {
+-    if (event == SDL_JOYDEVICEADDED && !IsThisJoystickBlacklisted(jid)) {
++    if (event == SDL_JOYDEVICEADDED && gPlumosRawJoy1 == nullptr && !IsThisJoystickBlacklisted(jid)) {
+         if (PSGLOBAL(joy1id) == -1) {
+             assert(gamepad1 == nullptr);
+             gamepad1 = SDL_GameControllerOpen(jid);
+diff --git a/vendor/librw b/vendor/librw
+--- a/vendor/librw
++++ b/vendor/librw
+@@ -1 +1 @@
+-Subproject commit 0ad67ee226ea51beb3f465cb8857195e4db16029
++Subproject commit 0ad67ee226ea51beb3f465cb8857195e4db16029-dirty
