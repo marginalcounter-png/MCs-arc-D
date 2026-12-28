@@ -155,3 +155,7 @@ Read this file first before suggesting commands. Host PC is **CachyOS** (`x86_64
 - Hide FPS metrics by default on `yabasanshiro` (`SA: YABASANSHIRO-PIRRY`).
 - **`bodriodroid/ZGIRLSLOADER`** (*Skullgirls 2nd Encore* native ARM64 C/C++ + SDL2 recreation, reads extracted PC `.gfs` files incl. JP voices): Check status later once it matures past its current WIP/half-playable state. (Backup option: native Linux x86_64 *Skullgirls* via `Box64` + `gl4es` + 2D Backgrounds.)
 - Test **`RA: YABANJIN`** + the 4 new Saturn `.chd`s (*Burning Rangers*, *Cyberbots*, *Virtual On*, *Metal Slug Rev A*).
+
+## Verified Test Notes (Dec 27, 2026)
+- **Saturn:** *Burning Rangers (Japan)* runs ~59–60 fps (brief 57–58 dips) and *Metal Slug (Japan) (Rev A)* works on `SA: YABASANSHIRO-PIRRY`. *Cyberbots (Japan) (2M)* freezes at FMV/mode transitions on PIRRY, but runs cleanly on **`RA: YABANJIN`** (`14,433` frames pushed, `24` dropped).
+- **Crypt of the NecroDancer:** If it closes cleanly right after the "restore last session" prompt (even when picking No), rename stale `PORTS/necrodancer/userdata/Library/Application Support/NecroDancer/saves/fallback.necrosave` to `.bak`.
