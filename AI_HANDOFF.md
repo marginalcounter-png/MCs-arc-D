@@ -1,6 +1,8 @@
+> **AI Assistant & Host PC Note (CachyOS):** Managed from MC's **CachyOS (`x86_64`)** desktop (`i5-3470` w/o AVX2, `RX 550 2 GB`, 1080p 120 Hz, **`niri 26.12` Wayland + `Noctalia 5.8.0-1`**, `fish` default shell, Alacritty). Helpers: **`cb`/`co`** (`/usr/local/bin/`) — never use `\r` progress bars inside `cb`, and use `fish` syntax (`$status`) for direct commands. Full desktop config & TODOs stay private in `MCs-cachyos`: **ask MC to run `cachy` in terminal and paste (`Ctrl+V`)**.
+
 # AI Handoff — MC's RG ARC-D
 
-Read this file first before suggesting commands. Host PC is **CachyOS** (`x86_64`, **`niri 26.04` Wayland + Noctalia `5.8.0-1`** + `fish` + Alacritty, English UI + `fcitx5-mozc`, Btrfs + Limine/Snapper, 465 GB HDD).
+Read this file first before suggesting commands. Host PC is **CachyOS** (`x86_64`, **`niri 26.12` Wayland + Noctalia `5.8.0-1`** + `fish` + Alacritty, English UI + `fcitx5-mozc`, Btrfs + Limine/Snapper, 465 GB HDD).
 
 ## Pending TODO — Remove Once Completed
 - **Missing boxart/screenshots (~327 on ARC-D, mostly WS/WSC WonderWitch `(Unl)` homebrew like `Artisan`, `3D Othello`, plus small NES/GBC/GBA/PCE/MSX gaps):** Neither `libretro-thumbnails` nor ScreenScraper had them. Next step: grab covers/screenshots from alternate sources (LaunchBox DB, MobyGames, GameFAQs, web search, or running the ROMs for captures), push originals to `/storage/user/Images/<system_id>/` (and Pegasus `media/`), **then delete this TODO section and `git push`.**
@@ -47,7 +49,7 @@ Read this file first before suggesting commands. Host PC is **CachyOS** (`x86_64
 - Already present on handheld: `saturn_bios.bin`, `dc/dc_boot.bin`, `dc/dc_flash.bin`, `scph5500.bin`, `scph5501.bin`, `scph5502.bin`, `bios_CD_E.bin`, `bios_CD_J.bin`, `bios_CD_U.bin`, `syscard3.pce`, `gba_bios.bin`, `gb_bios.bin`, `gbc_bios.bin`, `sgb_bios.bin`, `lynxboot.img`, `bios.gg`, `7800 BIOS (U).rom`, `tos.img`, `Machines/`, `Databases/`.
 
 ## CachyOS Host PC Layout (`/home/mc`)
-- **Desktop & Shell:** **`niri 26.04` (Wayland) + Noctalia `5.8.0-1` + `ly@tty2` + Nautilus**, `fish` default shell, Alacritty (`Ctrl+Shift+C/V`), English UI (`LANG=en_US.UTF-8`), `fcitx5-mozc` (`Ctrl+Space`), `Scroll_Lock` mouse-hand toggle, `Super+W` bidirectional smart merge.
+- **Desktop & Shell:** **`niri 26.12` (Wayland) + Noctalia `5.8.0-1` + `ly@tty2` + Nautilus**, `fish` default shell, Alacritty (`Ctrl+Shift+C/V`), English UI (`LANG=en_US.UTF-8`), `fcitx5-mozc` (`Ctrl+Space`), `Scroll_Lock` mouse-hand toggle, `Super+W` bidirectional smart merge.
   - `cb` / `co` in `/usr/local/bin/` (auto `wl-clipboard` on Wayland / `xclip` on X11): `cb` executes clipboard via `bash /tmp/cb.in 2>&1 | tee /tmp/cb.out`; `co` strips overwritten `\r` ticks, prints `lines (bytes)`, and warns if `>20KB`.
 - **`/home/mc/mcs-arc-d` (`~/mcs-arc-d`):** Local clone of this repo (`origin` -> `marginalcounter-png/MCs-arc-D`, `gh` authenticated).
 - **`/home/mc/plumos/backups/` (`~/plumos/backups/`, `29G` verified Dec 24, 2026):** `plumos-backup-20261224-135654.tar.gz` (`4.2G`, `60,109` entries, `326` BIOS extracted, `60` saves) + `plumos-user-roms-media-20261224-140835.tar` (`25G`, `20,477` entries, all 23 other consoles + `Images`/`Videos`/`.config`, `bk2.err` `0` bytes).
