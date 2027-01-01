@@ -154,6 +154,7 @@ Read this file first before suggesting commands. Host PC is **CachyOS** (`x86_64
 - **`favorites.json` / `recent.json`:** Backfilled existing on-disk thumbnails (`favorites.json` `15/15`; `recent.json` all games except `Videos`/`Random Video` utility items). Run `Refresh TOP` to clear stale `NecroDancer.sh`.
 
 ## TODO / Watchlist
+- Add **`Dynamite Deka` (Japan, Sega Saturn `.chd`)** (+ Japanese box art) to `SATURN/` (test on `SA: YABASANSHIRO-PIRRY`, `RA: YABANJIN` as backup).
 - Hide FPS metrics by default on `yabasanshiro` (`SA: YABASANSHIRO-PIRRY`).
 - **`bodriodroid/ZGIRLSLOADER`** (*Skullgirls 2nd Encore* native ARM64 C/C++ + SDL2 recreation, reads extracted PC `.gfs` files incl. JP voices): Check status later once it matures past its current WIP/half-playable state. (Backup option: native Linux x86_64 *Skullgirls* via `Box64` + `gl4es` + 2D Backgrounds.)
 - Test **`RA: YABANJIN`** + the 4 new Saturn `.chd`s (*Burning Rangers*, *Cyberbots*, *Virtual On*, *Metal Slug Rev A*).
